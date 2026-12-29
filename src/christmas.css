@@ -1,0 +1,564 @@
+.paper-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: #0b3a26;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #fff;
+}
+
+/* Nested paper-cut arches */
+.paper-arch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: 8%;
+  border-radius: 999px 999px 0 0;
+  transform-origin: bottom center;
+  opacity: 0;
+  box-shadow:
+    inset 0 18px 34px rgba(0, 0, 0, 0.48),
+    0 0 28px rgba(0, 0, 0, 0.38);
+}
+
+.paper-arch-1 { width: 92%; height: 84%; background: #0f4b32; z-index: 1; }
+.paper-arch-2 { width: 76%; height: 74%; background: #0c3d28; z-index: 2; }
+.paper-arch-3 { width: 60%; height: 64%; background: #082b1c; z-index: 3; }
+
+.paper-stage.play .paper-arch-1 { animation: paperArchRise 0.8s 0.05s cubic-bezier(.22, 1, .36, 1) forwards; }
+.paper-stage.play .paper-arch-2 { animation: paperArchRise 0.8s 0.22s cubic-bezier(.22, 1, .36, 1) forwards; }
+.paper-stage.play .paper-arch-3 { animation: paperArchRise 0.8s 0.4s cubic-bezier(.22, 1, .36, 1) forwards; }
+
+.paper-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Shining twinkling star dots in the emerald sky */
+.paper-twinkle-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.paper-twinkle-stars span {
+  position: absolute;
+  border-radius: 50%;
+  background: #fffdf2;
+  box-shadow: 0 0 6px 2px rgba(255, 252, 230, 0.72);
+  opacity: 0.25;
+  animation: paperStarTwinkle 2.8s ease-in-out infinite alternate;
+}
+
+.paper-twinkle-stars span.is-gold {
+  background: #ffe382;
+  box-shadow: 0 0 8px 3px rgba(255, 218, 102, 0.78);
+}
+
+@keyframes paperStarTwinkle {
+  0% { opacity: 0.18; transform: scale(0.7); }
+  100% { opacity: 1; transform: scale(1.35); }
+}
+
+/* Scalloped layered paper-cut top clouds */
+.paper-top-clouds {
+  position: absolute;
+  top: -1%;
+  left: -3%;
+  width: 106%;
+  height: 28.5%;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+
+.paper-stage.play .paper-top-clouds {
+  animation:
+    paperDropIn 0.85s 0.55s cubic-bezier(.22, 1, .36, 1) forwards,
+    paperCloudSway 6s 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes paperCloudSway {
+  from { transform: translate(-1.5%, 0); }
+  to { transform: translate(1.5%, 6px); }
+}
+
+/* Hanging golden stars on strings */
+.paper-hanging-star {
+  position: absolute;
+  top: 0;
+  z-index: 9;
+  transform-origin: top center;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.paper-hanging-star .paper-star-string {
+  width: 2px;
+  background: linear-gradient(180deg, #e0b34c, #ffe48a);
+}
+
+.paper-hanging-star svg {
+  width: 24px;
+  height: 24px;
+  margin-top: -3px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.38));
+}
+
+.paper-star-1 { left: 9%; }
+.paper-star-1 .paper-star-string { height: 39cqw; }
+.paper-star-2 { left: 36%; }
+.paper-star-2 .paper-star-string { height: 24cqw; }
+.paper-star-3 { right: 33%; }
+.paper-star-3 .paper-star-string { height: 28cqw; }
+.paper-star-4 { right: 8.5%; }
+.paper-star-4 .paper-star-string { height: 38cqw; }
+
+.paper-stage.play .paper-star-1 {
+  animation: paperStarDrop 0.75s 0.75s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.4s 1.55s ease-in-out infinite alternate;
+}
+.paper-stage.play .paper-star-2 {
+  animation: paperStarDrop 0.75s 0.9s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.8s 1.75s ease-in-out infinite alternate-reverse;
+}
+.paper-stage.play .paper-star-3 {
+  animation: paperStarDrop 0.75s 1.0s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.5s 1.85s ease-in-out infinite alternate;
+}
+.paper-stage.play .paper-star-4 {
+  animation: paperStarDrop 0.75s 1.1s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.9s 1.95s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes paperStarDrop {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes paperStarSwing {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* Rolling bottom hills */
+.paper-hill {
+  position: absolute;
+  bottom: -8%;
+  border-radius: 50%;
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.32);
+  opacity: 0;
+}
+
+.paper-hill-back-l { width: 92%; height: 32%; left: -26%; background: #145a3c; z-index: 5; }
+.paper-hill-back-r { width: 92%; height: 32%; right: -26%; background: #186443; z-index: 5; }
+.paper-hill-front {
+  width: 150%;
+  height: 29%;
+  left: -25%;
+  background: linear-gradient(180deg, #faf3df 0%, #efe4c6 100%);
+  z-index: 7;
+}
+
+.paper-stage.play .paper-hill-front { animation: paperHillUp 0.7s 0.2s cubic-bezier(.22, 1, .36, 1) forwards; }
+.paper-stage.play .paper-hill-back-l { animation: paperHillUp 0.8s 0.45s cubic-bezier(.22, 1, .36, 1) forwards; }
+.paper-stage.play .paper-hill-back-r { animation: paperHillUp 0.8s 0.55s cubic-bezier(.22, 1, .36, 1) forwards; }
+
+/* Side framing pine trees */
+.paper-side-tree {
+  position: absolute;
+  bottom: 7%;
+  width: 38%;
+  height: auto;
+  z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.paper-side-tree.left { left: -16%; }
+.paper-side-tree.right { right: -16%; transform: scaleX(-1); }
+
+.paper-stage.play .paper-side-tree.left { animation: paperSlideLeft 0.8s 0.8s cubic-bezier(.22, 1, .36, 1) forwards; }
+.paper-stage.play .paper-side-tree.right { animation: paperSlideRight 0.8s 0.9s cubic-bezier(.22, 1, .36, 1) forwards; }
+
+/* Tilted cozy houses behind the snow hill */
+.paper-house {
+  position: absolute;
+  bottom: 16%;
+  width: 33%;
+  height: auto;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.38));
+}
+
+.paper-house.left { left: 16%; }
+.paper-house.right { right: 16%; width: 31%; }
+
+.paper-stage.play .paper-house.left { animation: paperHouseLeft 0.75s 1.05s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+.paper-stage.play .paper-house.right { animation: paperHouseRight 0.75s 1.18s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+
+/* Cozy chimney smoke puffs rising from both cottages */
+.paper-smoke {
+  position: absolute;
+  bottom: 35%;
+  width: 24px;
+  height: 24px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.paper-smoke.left { left: 31%; }
+.paper-smoke.right { right: 32%; }
+
+.paper-stage.play .paper-smoke {
+  animation: paperSmokeReveal 0.6s 1.75s ease-out forwards;
+}
+
+.paper-smoke span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 252, 245, 0.72) 0%, rgba(235, 240, 238, 0.35) 55%, rgba(235, 240, 238, 0) 100%);
+  transform: translate(-50%, 0) scale(0.5);
+  opacity: 0;
+}
+
+.paper-stage.play .paper-smoke span {
+  animation: paperSmokePuff 3.8s ease-out infinite;
+}
+
+.paper-stage.play .paper-smoke span:nth-child(2) { animation-delay: 0.95s; }
+.paper-stage.play .paper-smoke span:nth-child(3) { animation-delay: 1.9s; }
+.paper-stage.play .paper-smoke span:nth-child(4) { animation-delay: 2.85s; }
+
+@keyframes paperSmokeReveal {
+  to { opacity: 1; }
+}
+
+@keyframes paperSmokePuff {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.45);
+  }
+  18% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + 14px), -78px) scale(2.15);
+  }
+}
+
+/* Center decorated Christmas tree */
+.paper-hero-tree {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: 2.5%;
+  width: 48%;
+  height: auto;
+  z-index: 9;
+  pointer-events: none;
+  transform-origin: bottom center;
+  opacity: 0;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.38));
+}
+
+.paper-stage.play .paper-hero-tree {
+  animation: paperPopUp 0.85s 1.25s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+/* Gift boxes around tree base */
+.paper-gifts {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: 0.5%;
+  width: 42%;
+  z-index: 12;
+  transform-origin: bottom center;
+  opacity: 0;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.paper-stage.play .paper-gifts {
+  animation: paperPopUp 0.65s 1.75s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+/* Cute Polar Bear & Santa Claus */
+.paper-polar-bear {
+  position: absolute;
+  left: 10%;
+  bottom: 1%;
+  width: 22%;
+  height: auto;
+  z-index: 11;
+  pointer-events: none;
+  transform-origin: bottom center;
+  opacity: 0;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+}
+
+.paper-santa {
+  position: absolute;
+  right: 7%;
+  bottom: 1%;
+  width: 26%;
+  height: auto;
+  z-index: 11;
+  pointer-events: none;
+  transform-origin: bottom center;
+  opacity: 0;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+}
+
+.paper-stage.play .paper-polar-bear {
+  animation:
+    paperPopUp 0.75s 1.48s cubic-bezier(.34, 1.56, .64, 1) forwards,
+    paperBearWave 1.5s 2.25s ease-in-out infinite alternate;
+}
+
+.paper-stage.play .paper-santa {
+  animation:
+    paperPopUp 0.75s 1.6s cubic-bezier(.34, 1.56, .64, 1) forwards,
+    paperSantaWave 1.6s 2.35s ease-in-out infinite alternate;
+}
+
+@keyframes paperBearWave {
+  from { transform: rotate(-4deg) translateY(0); }
+  to { transform: rotate(5deg) translateY(-4px); }
+}
+
+@keyframes paperSantaWave {
+  from { transform: rotate(4deg) translateY(0); }
+  to { transform: rotate(-4.5deg) translateY(-4px); }
+}
+
+.paper-bear-arm {
+  transform-box: fill-box;
+  transform-origin: 8% 92%;
+}
+
+.paper-santa-arm {
+  transform-box: fill-box;
+  transform-origin: 92% 92%;
+}
+
+.paper-stage.play .paper-bear-arm {
+  animation: paperWaveBear 1.4s 2.2s ease-in-out infinite alternate;
+}
+
+.paper-stage.play .paper-santa-arm {
+  animation: paperWaveSanta 1.5s 2.35s ease-in-out infinite alternate;
+}
+
+@keyframes paperWaveBear {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(16deg); }
+}
+
+@keyframes paperWaveSanta {
+  from { transform: rotate(10deg); }
+  to { transform: rotate(-16deg); }
+}
+
+/* Streetlamps + warm glow */
+.paper-lamp {
+  position: absolute;
+  bottom: 7.5%;
+  width: 14px;
+  height: 118px;
+  z-index: 8;
+  transform-origin: bottom center;
+  opacity: 0;
+}
+
+.paper-lamp.left { left: 7%; }
+.paper-lamp.right { right: 7%; }
+
+.paper-lamp::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4.5px;
+  height: 96px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #1e1e1e, #474747, #1e1e1e);
+  border-radius: 2px;
+}
+
+.paper-lamp::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 10px;
+  height: 5px;
+  transform: translateX(-50%);
+  background: #2b2b2b;
+  border-radius: 2px;
+}
+
+.paper-lamp .paper-bulb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 20px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 35%, #ffe69a 80%, #ffcb55 100%);
+  box-shadow: 0 0 20px 10px rgba(255, 224, 130, 0.7);
+}
+
+.paper-stage.play .paper-lamp {
+  animation: paperPopUp 0.6s 1.55s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+.paper-stage.play .paper-lamp .paper-bulb {
+  animation: paperGlowPulse 2.2s 2.15s ease-in-out infinite alternate;
+}
+
+/* Brand logos bar below text */
+.paper-logos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding: 9px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #165e3f 0%, #0b3a26 100%);
+  border: 1.5px solid rgba(244, 210, 105, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.28),
+    0 8px 20px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  opacity: 1;
+}
+
+.paper-stage.play .paper-logos {
+  animation: paperLogosIn 0.7s 1.2s ease-out both;
+}
+
+@keyframes paperLogosIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.paper-logo {
+  display: block;
+  object-fit: contain;
+}
+
+.paper-logo-rachnakar {
+  height: clamp(28px, 7.6cqw, 44px);
+  width: auto;
+  filter: brightness(0) invert(0.95) sepia(0.28) saturate(1.1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.paper-logo-patrika {
+  height: clamp(46px, 13.5cqw, 72px);
+  width: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* Greeting text overlay */
+.paper-text-layer {
+  position: absolute;
+  top: 27.5%;
+  left: 8%;
+  right: 8%;
+  text-align: center;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.paper-script-title {
+  font-family: "Great Vibes", "Brush Script MT", "Segoe Script", cursive;
+  font-size: clamp(2.4rem, 11.5cqw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.08;
+  color: #f4d269;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.52);
+  clip-path: inset(0 100% 0 0);
+  filter: blur(8px);
+  opacity: 0;
+}
+
+.paper-stage.play .paper-script-title {
+  animation: paperScriptReveal 1.2s 1.95s ease-out forwards;
+}
+
+.paper-message {
+  margin-top: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.95rem, 3.8cqw, 1.35rem);
+  line-height: 1.42;
+  color: #f7f4ea;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  min-height: 3.2em;
+}
+
+/* Keyframes */
+@keyframes paperArchRise {
+  from { opacity: 0; transform: translateY(35%) scale(0.75); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes paperDropIn {
+  from { opacity: 0; transform: translateY(-40%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes paperHillUp {
+  from { opacity: 0; transform: translateY(55%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes paperSlideLeft {
+  from { opacity: 0; transform: translateX(-80%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes paperSlideRight {
+  from { opacity: 0; transform: translateX(80%) scaleX(-1); }
+  to { opacity: 1; transform: translateX(0) scaleX(-1); }
+}
+@keyframes paperPopUp {
+  from { opacity: 0; transform: scale(0.2) translateY(28px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes paperHouseLeft {
+  from { opacity: 0; transform: scale(0.2) translateY(24px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes paperHouseRight {
+  from { opacity: 0; transform: scale(0.2) translateY(24px) scaleX(-1); }
+  to { opacity: 1; transform: scale(1) translateY(0) scaleX(-1); }
+}
+@keyframes paperScriptReveal {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(8px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+}
+@keyframes paperGlowPulse {
+  from { box-shadow: 0 0 12px 5px rgba(255, 224, 130, 0.45); }
+  to { box-shadow: 0 0 28px 13px rgba(255, 224, 130, 0.9); }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -1 447 129">
+  <title>2027</title>
+  <defs>
+    <radialGradient id="copper" cx=".58" cy=".645" r=".7">
+      <stop stop-color="#e39e32"/>
+      <stop offset=".3" stop-color="#b36612"/>
+      <stop offset=".64" stop-color="#99480b"/>
+      <stop offset="1" stop-color="#742807"/>
+    </radialGradient>
+    <filter id="foil" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" result="grain"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComposite operator="arithmetic" in2="SourceGraphic" k1="0" k2=".28" k3="1" k4="-.13"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <path id="foil-two" d="M0 124C16 99 79 67 85 25 87 12 81 8 68 8 56 8 44 15 47 21 49 24 55 20 57 22 59 36 49 49 38 49 26 50 23 41 27 31 33 13 56 3 79 3 100 3 114 12 111 31 108 60 67 77 25 104 51 92 81 122 101 85L105 86Q95 125 77 125C56 125 41 113 23 116Q11 118 4 126Z"/>
+  </defs>
+  <g fill="url(#copper)" filter="url(#foil)">
+    <use href="#foil-two"/>
+    <path fill-rule="evenodd" d="M189 2C219 2 226 27 215 62 203 102 179 125 148 125 122 125 115 102 125 65 136 25 164 2 189 2ZM188 6C168 5 157 43 149 74 142 104 139 120 152 120 170 120 182 84 190 51 197 24 199 6 188 6Z"/>
+    <use href="#foil-two" transform="translate(208 -2) scale(1 1.01)"/>
+    <path d="M331 40 342 1 347 1 345 9C376 -5 409 23 439 1L443 3C412 30 399 63 389 106 386 118 383 126 369 126 355 127 351 118 356 104 365 80 390 50 420 24 390 34 353 4 335 41Z"/>
+  </g>
+</svg>

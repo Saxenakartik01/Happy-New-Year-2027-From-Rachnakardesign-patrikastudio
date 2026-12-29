@@ -1,0 +1,516 @@
+.w27-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a3c28;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #fff;
+}
+
+/* Nested emerald paper-cut arches */
+.w27-arch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: 12%;
+  border-radius: 999px 999px 0 0;
+  transform-origin: bottom center;
+  opacity: 0;
+  box-shadow:
+    inset 0 18px 34px rgba(0, 0, 0, 0.45),
+    0 0 28px rgba(0, 0, 0, 0.35);
+}
+
+.w27-arch-1 { width: 92%; height: 84%; background: #0f4a32; z-index: 1; }
+.w27-arch-2 { width: 76%; height: 74%; background: #0b3d28; z-index: 2; }
+.w27-arch-3 { width: 60%; height: 64%; background: #072c1d; z-index: 3; }
+
+.w27-stage.play .w27-arch-1 { animation: w27ArchRise 0.8s 0.05s cubic-bezier(.22, 1, .36, 1) forwards; }
+.w27-stage.play .w27-arch-2 { animation: w27ArchRise 0.8s 0.2s cubic-bezier(.22, 1, .36, 1) forwards; }
+.w27-stage.play .w27-arch-3 { animation: w27ArchRise 0.8s 0.35s cubic-bezier(.22, 1, .36, 1) forwards; }
+
+.w27-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Scalloped layered paper-cut top clouds */
+.w27-top-clouds {
+  position: absolute;
+  top: -1%;
+  left: -3%;
+  width: 106%;
+  height: 22%;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+}
+
+.w27-stage.play .w27-top-clouds {
+  animation:
+    w27DropIn 0.85s 0.45s cubic-bezier(.22, 1, .36, 1) forwards,
+    w27CloudSway 6.5s 1.3s ease-in-out infinite alternate;
+}
+
+/* Hanging golden stars on strings */
+.w27-hanging-star {
+  position: absolute;
+  top: 0;
+  z-index: 9;
+  transform-origin: top center;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.w27-hanging-star .w27-string {
+  width: 2px;
+  background: linear-gradient(180deg, #e0b34c, #ffe48a);
+}
+
+.w27-hanging-star svg {
+  width: 24px;
+  height: 24px;
+  margin-top: -3px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.38));
+}
+
+.w27-star-1 { left: 9%; }
+.w27-star-1 .w27-string { height: 22cqw; }
+.w27-star-2 { left: 38.5%; }
+.w27-star-2 .w27-string { height: 12cqw; }
+.w27-star-3 { right: 33.5%; }
+.w27-star-3 .w27-string { height: 15cqw; }
+.w27-star-4 { right: 8.5%; }
+.w27-star-4 .w27-string { height: 21cqw; }
+
+.w27-stage.play .w27-star-1 {
+  animation: w27StarDrop 0.75s 0.7s cubic-bezier(.22, 1, .36, 1) forwards, w27Swing 3.4s 1.5s ease-in-out infinite alternate;
+}
+.w27-stage.play .w27-star-2 {
+  animation: w27StarDrop 0.75s 0.85s cubic-bezier(.22, 1, .36, 1) forwards, w27Swing 3.8s 1.7s ease-in-out infinite alternate-reverse;
+}
+.w27-stage.play .w27-star-3 {
+  animation: w27StarDrop 0.75s 0.95s cubic-bezier(.22, 1, .36, 1) forwards, w27Swing 3.5s 1.8s ease-in-out infinite alternate;
+}
+.w27-stage.play .w27-star-4 {
+  animation: w27StarDrop 0.75s 1.05s cubic-bezier(.22, 1, .36, 1) forwards, w27Swing 3.9s 1.9s ease-in-out infinite alternate-reverse;
+}
+
+/* Text header layer */
+.w27-text-layer {
+  position: absolute;
+  top: 12.5%;
+  left: 6%;
+  right: 6%;
+  text-align: center;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.w27-welcome {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(1.3rem, 5.8cqw, 2.1rem);
+  font-weight: 400;
+  color: #f7f4eb;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.w27-stage.play .w27-welcome {
+  animation: w27FadeUp 0.7s 1.15s ease-out forwards;
+}
+
+.w27-title {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(2.8rem, 15.5cqw, 5.2rem);
+  font-weight: 400;
+  line-height: 0.98;
+  color: #f5d370;
+  margin-top: 2px;
+  text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  clip-path: inset(0 100% 0 0);
+  filter: blur(6px);
+  opacity: 0;
+}
+
+.w27-stage.play .w27-title {
+  animation: w27ScriptReveal 1.1s 1.35s ease-out forwards;
+}
+
+.w27-year {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.2rem, 19cqw, 6.4rem);
+  font-weight: 700;
+  line-height: 0.96;
+  color: #f6eed9;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.w27-stage.play .w27-year {
+  animation: w27YearPop 0.8s 1.85s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+/* Green bow & gold divider */
+.w27-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  width: 66%;
+  opacity: 0;
+}
+
+.w27-divider-line {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(244, 208, 111, 0.35), #f4d06f);
+}
+
+.w27-divider-line.right {
+  background: linear-gradient(90deg, #f4d06f, rgba(244, 208, 111, 0.35));
+}
+
+.w27-bow {
+  width: 42px;
+  height: 26px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+}
+
+.w27-stage.play .w27-divider {
+  animation: w27FadeUp 0.6s 2.2s ease-out forwards;
+}
+
+.w27-message {
+  margin: 10px auto 0;
+  max-width: 82%;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(0.85rem, 3.6cqw, 1.25rem);
+  line-height: 1.4;
+  color: #f7f4ea;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  min-height: 4.2em;
+}
+
+/* Golden starburst fireworks flanking 2027 */
+.w27-burst {
+  position: absolute;
+  z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+.w27-burst-1 { left: 6%; top: 27%; width: 15%; }
+.w27-burst-2 { right: 6%; top: 27%; width: 15%; }
+.w27-burst-3 { left: 11%; top: 37%; width: 11%; }
+.w27-burst-4 { right: 12%; top: 35.5%; width: 10.5%; }
+
+.w27-stage.play .w27-burst-1 { animation: w27Burst 0.8s 1.95s ease-out forwards, w27Twinkle 2.8s 2.8s ease-in-out infinite alternate; }
+.w27-stage.play .w27-burst-2 { animation: w27Burst 0.8s 2.1s ease-out forwards, w27Twinkle 3.1s 2.9s ease-in-out infinite alternate-reverse; }
+.w27-stage.play .w27-burst-3 { animation: w27Burst 0.8s 2.25s ease-out forwards, w27Twinkle 2.6s 3.1s ease-in-out infinite alternate; }
+.w27-stage.play .w27-burst-4 { animation: w27Burst 0.8s 2.35s ease-out forwards, w27Twinkle 3.0s 3.2s ease-in-out infinite alternate-reverse; }
+
+/* Paper-cut Taj Mahal */
+.w27-taj {
+  position: absolute;
+  left: 50%;
+  bottom: 29.5%;
+  width: 66%;
+  height: auto;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+}
+
+.w27-stage.play .w27-taj {
+  animation: w27TajRise 0.9s 1.1s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+/* Layered cream paper-cut snow hills */
+.w27-hill {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.14);
+}
+
+.w27-hill-back {
+  width: 128%;
+  height: 22%;
+  left: -14%;
+  bottom: 11%;
+  background: linear-gradient(180deg, #faf3e1 0%, #ede1c6 100%);
+  z-index: 6;
+}
+
+.w27-hill-mid-l {
+  width: 90%;
+  height: 24%;
+  left: -24%;
+  bottom: -2%;
+  background: linear-gradient(180deg, #fbf6e8 0%, #eadec2 100%);
+  z-index: 8;
+}
+
+.w27-hill-mid-r {
+  width: 90%;
+  height: 24%;
+  right: -24%;
+  bottom: -2%;
+  background: linear-gradient(180deg, #faf4e4 0%, #eadcc0 100%);
+  z-index: 8;
+}
+
+.w27-hill-front {
+  width: 140%;
+  height: 15%;
+  left: -20%;
+  bottom: -6%;
+  background: linear-gradient(180deg, #fdfaf0 0%, #ece0c4 100%);
+  z-index: 12;
+}
+
+.w27-stage.play .w27-hill-back { animation: w27HillUp 0.75s 0.45s cubic-bezier(.22, 1, .36, 1) forwards; }
+.w27-stage.play .w27-hill-mid-l { animation: w27HillUp 0.75s 0.6s cubic-bezier(.22, 1, .36, 1) forwards; }
+.w27-stage.play .w27-hill-mid-r { animation: w27HillUp 0.75s 0.68s cubic-bezier(.22, 1, .36, 1) forwards; }
+.w27-stage.play .w27-hill-front { animation: w27HillUp 0.75s 0.78s cubic-bezier(.22, 1, .36, 1) forwards; }
+
+/* Snowy pine trees */
+.w27-tree {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+}
+
+.w27-tree-l-big { left: -12%; bottom: 16%; width: 34%; z-index: 7; }
+.w27-tree-l-mid { left: 9%; bottom: 18.5%; width: 22%; z-index: 7; }
+.w27-tree-l-sm  { left: 22%; bottom: 17.5%; width: 18%; z-index: 8; }
+.w27-tree-r-sm  { right: 16%; bottom: 18.5%; width: 20%; z-index: 7; }
+.w27-tree-r-big { right: -12%; bottom: 16%; width: 35%; z-index: 7; }
+
+.w27-stage.play .w27-tree-l-big { animation: w27SlideLeft 0.75s 0.9s cubic-bezier(.22, 1, .36, 1) forwards; }
+.w27-stage.play .w27-tree-l-mid { animation: w27PopUp 0.7s 1.15s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+.w27-stage.play .w27-tree-l-sm  { animation: w27PopUp 0.7s 1.25s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+.w27-stage.play .w27-tree-r-sm  { animation: w27PopUp 0.7s 1.2s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+.w27-stage.play .w27-tree-r-big { animation: w27SlideRight 0.75s 0.95s cubic-bezier(.22, 1, .36, 1) forwards; }
+
+/* Vintage glowing streetlamps */
+.w27-lamp {
+  position: absolute;
+  bottom: 12.5%;
+  width: 16px;
+  height: 116px;
+  z-index: 9;
+  transform-origin: bottom center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.w27-lamp.left { left: 3.5%; }
+.w27-lamp.right { right: 3.5%; }
+
+.w27-lamp::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4.5px;
+  height: 90px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #1b1b1b, #4a4a4a, #1b1b1b);
+  border-radius: 2px;
+}
+
+.w27-lamp::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 12px;
+  height: 5px;
+  transform: translateX(-50%);
+  background: #2b2b2b;
+  border-radius: 2px;
+}
+
+.w27-lamp .w27-bulb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 22px;
+  height: 24px;
+  transform: translateX(-50%);
+  border-radius: 40% 40% 50% 50%;
+  background: radial-gradient(circle, #fffdf0 35%, #ffe69a 80%, #ffcb55 100%);
+  box-shadow: 0 0 20px 10px rgba(255, 224, 130, 0.7);
+}
+
+.w27-stage.play .w27-lamp {
+  animation: w27PopUp 0.65s 1.45s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+.w27-stage.play .w27-lamp .w27-bulb {
+  animation: w27GlowPulse 2.2s 2.1s ease-in-out infinite alternate;
+}
+
+/* Snowman (left) */
+.w27-snowman {
+  position: absolute;
+  left: 12%;
+  bottom: 6%;
+  width: 21%;
+  height: auto;
+  z-index: 11;
+  transform-origin: bottom center;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28));
+}
+
+.w27-stage.play .w27-snowman {
+  animation:
+    w27PopUp 0.75s 1.4s cubic-bezier(.34, 1.56, .64, 1) forwards,
+    w27BearWave 1.6s 2.2s ease-in-out infinite alternate;
+}
+
+/* Gift boxes (center) */
+.w27-gifts {
+  position: absolute;
+  left: 44%;
+  bottom: 8%;
+  width: 25%;
+  height: auto;
+  z-index: 10;
+  transform-origin: bottom center;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.26));
+}
+
+.w27-stage.play .w27-gifts {
+  animation: w27GiftsPop 0.7s 1.65s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+
+/* Santa Claus (right) */
+.w27-santa {
+  position: absolute;
+  right: 8%;
+  bottom: 5.5%;
+  width: 28%;
+  height: auto;
+  z-index: 11;
+  transform-origin: bottom center;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+}
+
+.w27-stage.play .w27-santa {
+  animation:
+    w27PopUp 0.75s 1.55s cubic-bezier(.34, 1.56, .64, 1) forwards,
+    w27SantaWave 1.7s 2.35s ease-in-out infinite alternate;
+}
+
+/* Keyframes */
+@keyframes w27ArchRise {
+  from { opacity: 0; transform: translateY(35%) scale(0.75); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes w27DropIn {
+  from { opacity: 0; transform: translateY(-40%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes w27CloudSway {
+  from { transform: translate(-1.5%, 0); }
+  to { transform: translate(1.5%, 5px); }
+}
+@keyframes w27StarDrop {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes w27Swing {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes w27FadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes w27ScriptReveal {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(6px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+}
+@keyframes w27YearPop {
+  from { opacity: 0; transform: scale(0.65) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes w27Burst {
+  from { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes w27Twinkle {
+  from { opacity: 0.72; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+@keyframes w27TajRise {
+  from { opacity: 0; transform: translate(-50%, 30%); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes w27HillUp {
+  from { opacity: 0; transform: translateY(55%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes w27SlideLeft {
+  from { opacity: 0; transform: translateX(-75%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes w27SlideRight {
+  from { opacity: 0; transform: translateX(75%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes w27PopUp {
+  from { opacity: 0; transform: scale(0.2) translateY(28px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes w27GiftsPop {
+  from { opacity: 0; transform: translateX(-50%) scale(0.2) translateY(24px); }
+  to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+@keyframes w27GlowPulse {
+  from { box-shadow: 0 0 12px 5px rgba(255, 224, 130, 0.45); }
+  to { box-shadow: 0 0 28px 13px rgba(255, 224, 130, 0.9); }
+}
+@keyframes w27BearWave {
+  from { transform: rotate(-3.5deg) translateY(0); }
+  to { transform: rotate(4deg) translateY(-3px); }
+}
+@keyframes w27SantaWave {
+  from { transform: rotate(3.5deg) translateY(0); }
+  to { transform: rotate(-4deg) translateY(-3px); }
+}
+
