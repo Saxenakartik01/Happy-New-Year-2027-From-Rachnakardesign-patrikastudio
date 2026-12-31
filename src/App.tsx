@@ -32,7 +32,6 @@ export default function App() {
   const [introStarted, setIntroStarted] = useState(false);
   const [heroVideoReady, setHeroVideoReady] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [storyOpen, setStoryOpen] = useState(false);
 
   function startBgMusic() {
     const audio = audioRef.current;
@@ -43,20 +42,6 @@ export default function App() {
       p.then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
     } else {
       setMusicPlaying(!audio.paused);
-    }
-  }
-
-  function toggleBgMusic() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      userMutedRef.current = false;
-      audio.volume = 0.72;
-      audio.play().then(() => setMusicPlaying(true)).catch(() => {});
-    } else {
-      userMutedRef.current = true;
-      audio.pause();
-      setMusicPlaying(false);
     }
   }
 
@@ -227,7 +212,7 @@ export default function App() {
             className={`scene scene--${section} relative ${section === active ? 'focused' : ''}`}
           >
             {section === 'finale' ? (
-              <FinalePage onStoryOpenChange={setStoryOpen} />
+              <FinalePage />
             ) : (
               <ChristmasPage
                 loadVideo={heroVideoReady || introState !== 'visible'}
@@ -262,28 +247,6 @@ export default function App() {
         onPlay={() => setMusicPlaying(true)}
         onPause={() => setMusicPlaying(false)}
       />
-      {introState !== 'visible' && !storyOpen && (
-        <button
-          type="button"
-          className={`bg-music-btn ${musicPlaying ? 'is-playing' : ''}`}
-          aria-label={musicPlaying ? 'Mute background music' : 'Play background music'}
-          aria-pressed={musicPlaying}
-          onClick={toggleBgMusic}
-        >
-          {musicPlaying ? (
-            <span className="bg-music-bars" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          ) : (
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M11 5L6 9H2v6h4l5 4V5z" />
-              <path d="M22 9l-6 6M16 9l6 6" />
-            </svg>
-          )}
-        </button>
-      )}
       {active && (
         <button className="return-link" type="button" onClick={showAll}>
           <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7">

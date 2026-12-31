@@ -270,11 +270,7 @@ function sampleLUT(lut: CurveLUT, u: number) {
   };
 }
 
-export default function FinalePage({
-  onStoryOpenChange,
-}: {
-  onStoryOpenChange?: (open: boolean) => void;
-} = {}) {
+export default function FinalePage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const ribbonRef = useRef<SVGPathElement>(null);
@@ -306,10 +302,6 @@ export default function FinalePage({
     setLiked(prev => ({ ...prev, [idx]: !prev[idx] }));
     setLikePopKey(k => k + 1);
   }
-
-  useEffect(() => {
-    onStoryOpenChange?.(openIdx !== null);
-  }, [openIdx, onStoryOpenChange]);
 
   useEffect(() => {
     if (openIdx === null) return;
