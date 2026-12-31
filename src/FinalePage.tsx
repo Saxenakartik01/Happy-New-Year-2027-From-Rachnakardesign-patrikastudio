@@ -455,35 +455,51 @@ export default function FinalePage() {
 
       {/* Top-left original brand logos (AVIF -> WebP -> PNG fallback) */}
       <div className="journey-top-logos">
-        <picture>
-          <source srcSet={assetUrl('images/hero/logo-rachnakar-light.avif')} type="image/avif" />
-          <source srcSet={assetUrl('images/hero/logo-rachnakar-light.webp')} type="image/webp" />
-          <img
-            src={assetUrl('images/hero/logo-rachnakar-light.png')}
-            alt="Rachnakar Designs"
-            width="738"
-            height="233"
-            loading="lazy"
-            decoding="async"
-            className="j-logo-rachnakar"
-            draggable={false}
-          />
-        </picture>
+        <a
+          href="https://www.rachnakardesigns.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Rachnakar Designs"
+          style={{ display: 'inline-flex', pointerEvents: 'auto' }}
+        >
+          <picture>
+            <source srcSet={assetUrl('images/hero/logo-rachnakar-light.avif')} type="image/avif" />
+            <source srcSet={assetUrl('images/hero/logo-rachnakar-light.webp')} type="image/webp" />
+            <img
+              src={assetUrl('images/hero/logo-rachnakar-light.png')}
+              alt="Rachnakar Designs"
+              width="738"
+              height="233"
+              loading="lazy"
+              decoding="async"
+              className="j-logo-rachnakar"
+              draggable={false}
+            />
+          </picture>
+        </a>
         <span className="j-logo-vline" aria-hidden="true" />
-        <picture>
-          <source srcSet={assetUrl('images/hero/logo-patrika.avif')} type="image/avif" />
-          <source srcSet={assetUrl('images/hero/logo-patrika.webp')} type="image/webp" />
-          <img
-            src={assetUrl('images/hero/logo-patrika.png')}
-            alt="Patrika Studio"
-            width="523"
-            height="556"
-            loading="lazy"
-            decoding="async"
-            className="j-logo-patrika"
-            draggable={false}
-          />
-        </picture>
+        <a
+          href="https://patrikastudio.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Patrika Studio"
+          style={{ display: 'inline-flex', pointerEvents: 'auto' }}
+        >
+          <picture>
+            <source srcSet={assetUrl('images/hero/logo-patrika.avif')} type="image/avif" />
+            <source srcSet={assetUrl('images/hero/logo-patrika.webp')} type="image/webp" />
+            <img
+              src={assetUrl('images/hero/logo-patrika.png')}
+              alt="Patrika Studio"
+              width="523"
+              height="556"
+              loading="lazy"
+              decoding="async"
+              className="j-logo-patrika"
+              draggable={false}
+            />
+          </picture>
+        </a>
       </div>
 
       {/* Opening serif quote */}
@@ -717,8 +733,7 @@ export default function FinalePage() {
 
       {/* Warm New Year 2027 wish below the curved filmstrip roll */}
       <footer className="journey-closing">
-        <p className="journey-closing-lead">Warmest wishes for a</p>
-        <h2 className="journey-closing-title">Happy New Year 2027</h2>
+        <h2 className="journey-closing-title">Happy New Year</h2>
         <div className="journey-closing-divider" aria-hidden="true">
           <span />
           <svg viewBox="0 0 16 16" width="12" height="12">
@@ -727,12 +742,30 @@ export default function FinalePage() {
           <span className="right" />
         </div>
         <p className="journey-closing-body">
-          May 2027 bring endless happiness, laughter, and beautiful moments to you and your family.
+          May you bring endless happiness, laughter, and beautiful moments to you and your family.
         </p>
         <p className="journey-closing-body" style={{ marginTop: '2.2cqw' }}>
           With warm wishes,
           <br />
-          <strong>Rachnakar Designs &amp; Patrika Studio</strong>
+          <strong>
+            <a
+              href="https://www.rachnakardesigns.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'inherit', textDecoration: 'none', pointerEvents: 'auto' }}
+            >
+              Rachnakar Designs
+            </a>{' '}
+            &amp;{' '}
+            <a
+              href="https://patrikastudio.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'inherit', textDecoration: 'none', pointerEvents: 'auto' }}
+            >
+              Patrika Studio
+            </a>
+          </strong>
         </p>
       </footer>
 

@@ -35,76 +35,6 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Animated moonlight halo, soft rotating rays & pulsing disc gleam anchored to moon (84.7%, 7.4%) */
-.hp-moon-wrap {
-  position: absolute;
-  left: 84.7%;
-  top: 7.4%;
-  width: 0;
-  height: 0;
-  z-index: 1;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
-.hp-moon-rays {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 48cqw;
-  height: 48cqw;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(220, 234, 255, 0) 0deg,
-    rgba(255, 246, 214, 0.14) 22deg,
-    rgba(220, 234, 255, 0) 50deg,
-    rgba(220, 234, 255, 0) 90deg,
-    rgba(255, 246, 214, 0.12) 115deg,
-    rgba(220, 234, 255, 0) 145deg,
-    rgba(220, 234, 255, 0) 195deg,
-    rgba(255, 246, 214, 0.13) 220deg,
-    rgba(220, 234, 255, 0) 250deg,
-    rgba(220, 234, 255, 0) 295deg,
-    rgba(255, 246, 214, 0.11) 320deg,
-    rgba(220, 234, 255, 0) 360deg
-  );
-  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 14%, transparent 70%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 14%, transparent 70%);
-  animation: hpMoonSpin 28s linear infinite, hpMoonPulse 4.6s ease-in-out infinite alternate;
-}
-
-.hp-moon-glow {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 34cqw;
-  height: 34cqw;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 250, 230, 0.52) 0%,
-    rgba(210, 228, 255, 0.28) 32%,
-    rgba(165, 198, 255, 0.08) 60%,
-    transparent 78%
-  );
-  animation: hpMoonPulse 4.2s ease-in-out infinite alternate;
-}
-
-.hp-moon-core {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 11cqw;
-  height: 11cqw;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 245, 0.45) 0%, transparent 75%);
-  animation: hpMoonCore 3.1s ease-in-out infinite alternate;
-}
-
 /* Warm ambient flickering bonfire light washing across the fire pit */
 .hp-fire-glow {
   position: absolute;
@@ -112,7 +42,7 @@
   z-index: 1;
   pointer-events: none;
   mix-blend-mode: screen;
-  background: radial-gradient(ellipse 36% 18% at 55% 84%, rgba(255, 168, 42, 0.28) 0%, rgba(255, 102, 18, 0.1) 48%, transparent 78%);
+  background: radial-gradient(ellipse 36% 18% at 52.5% 93%, rgba(255, 168, 42, 0.28) 0%, rgba(255, 102, 18, 0.1) 48%, transparent 78%);
   animation: hpFireFlicker 1.4s ease-in-out infinite alternate;
 }
 
@@ -143,8 +73,8 @@
   pointer-events: none;
   visibility: hidden;
   opacity: var(--hp-p, 0);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background: linear-gradient(
     to top,
     #081228 0%,
@@ -156,6 +86,8 @@
 
 .pages[data-scrolling="true"] .hp-scroll-veil {
   visibility: visible;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
   will-change: opacity;
 }
 
@@ -181,102 +113,6 @@
   object-fit: cover;
   z-index: 2;
   pointer-events: none;
-}
-
-/* Golden Happy / New Year / 2027 lockup framed cleanly inside the dark upper-center sky pocket */
-.hp-sky-title {
-  position: absolute;
-  left: 50%;
-  top: 8.5%;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  pointer-events: none;
-  user-select: none;
-  opacity: 0;
-  transform: translate3d(-50%, 10px, 0);
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
-  transition: opacity 750ms 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 750ms 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hp-stage.play .hp-sky-title {
-  opacity: 1;
-  transform: translate3d(-50%, 0, 0);
-}
-
-.hp-sky-happy,
-.hp-sky-newyear,
-.hp-sky-year {
-  display: block;
-  background: linear-gradient(
-    110deg,
-    #cf8e1e 0%,
-    #f9cc5f 24%,
-    #fffbe2 46%,
-    #ffe38b 60%,
-    #d99520 82%,
-    #fff3bf 100%
-  );
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: hpGoldShine 3.8s linear infinite;
-}
-
-.hp-sky-happy {
-  font-family: "Baskervville", Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: clamp(26px, 8.8cqw, 44px);
-  line-height: 1.05;
-  letter-spacing: 0.08em;
-}
-
-.hp-sky-newyear {
-  margin-top: 0.3cqw;
-  font-family: "Baskervville", Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: clamp(27px, 9.2cqw, 46px);
-  line-height: 1.05;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  -webkit-text-stroke: 0.35px rgba(255, 240, 182, 0.45);
-}
-
-.hp-sky-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2cqw;
-  width: 34cqw;
-  margin-top: 1.6cqw;
-}
-
-.hp-sky-divider span {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 224, 134, 0.85));
-}
-
-.hp-sky-divider span.right {
-  background: linear-gradient(90deg, rgba(255, 224, 134, 0.85), transparent);
-}
-
-.hp-sky-year {
-  margin-top: 1cqw;
-  font-family: "Tinos", Georgia, "Times New Roman", serif;
-  font-style: normal;
-  font-weight: 700;
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(34px, 12cqw, 60px);
-  line-height: 0.96;
-  letter-spacing: 0.14em;
-  padding-left: 0.14em;
-  -webkit-text-stroke: 0.4px rgba(255, 242, 190, 0.5);
 }
 
 @keyframes hpGoldShine {

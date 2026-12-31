@@ -4,9 +4,9 @@ import { assetUrl } from './asset';
 const W = 600;
 const H = 1068;
 const SKY_H = Math.round(H * 0.56);
-// Bonfire pit flame center matching hero-bonfire-bg.jpg
-const FIRE_X = W * 0.553;
-const FIRE_Y = H * 0.86;
+// Bonfire pit flame center matching hero-bg video fire pit
+const FIRE_X = W * 0.525;
+const FIRE_Y = H * 0.945;
 
 const FW_COLORS: ReadonlyArray<[number, number, number]> = [
   [255, 222, 128], // champagne gold
@@ -37,6 +37,7 @@ type SkyShot = {
   dur: number;
   color: string;
   rgb: readonly [number, number, number];
+  silent?: boolean;
 };
 
 type TapSpark = {
@@ -245,18 +246,19 @@ export default function ChristmasPage({
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    // Pre-bake reusable soft flame puff sprite once (zero createRadialGradient in rAF!)
+    // Pre-bake tall, bright golden-orange bonfire flame tongue sprite (zero createRadialGradient in rAF!)
     const flameSprite = document.createElement('canvas');
     flameSprite.width = 64;
-    flameSprite.height = 96;
+    flameSprite.height = 140;
     const fsCtx = flameSprite.getContext('2d')!;
-    const fGrad = fsCtx.createRadialGradient(32, 56, 2, 32, 48, 46);
-    fGrad.addColorStop(0, 'rgba(255, 248, 196, 0.48)');
-    fGrad.addColorStop(0.34, 'rgba(255, 174, 48, 0.28)');
-    fGrad.addColorStop(0.7, 'rgba(255, 86, 18, 0.1)');
-    fGrad.addColorStop(1, 'rgba(255, 60, 0, 0)');
+    const fGrad = fsCtx.createRadialGradient(32, 92, 2, 32, 74, 62);
+    fGrad.addColorStop(0, 'rgba(255, 255, 232, 0.85)');
+    fGrad.addColorStop(0.22, 'rgba(255, 218, 88, 0.68)');
+    fGrad.addColorStop(0.52, 'rgba(255, 132, 24, 0.34)');
+    fGrad.addColorStop(0.82, 'rgba(255, 72, 10, 0.08)');
+    fGrad.addColorStop(1, 'rgba(255, 50, 0, 0)');
     fsCtx.fillStyle = fGrad;
-    fsCtx.fillRect(0, 0, 64, 96);
+    fsCtx.fillRect(0, 0, 64, 140);
 
     // Pre-bake reusable blast flash glow sprite once for instant zero-cost firework booms
     const flashSprite = document.createElement('canvas');
@@ -338,23 +340,23 @@ export default function ChristmasPage({
     spawnSkyFirework(W * 0.46, H * 0.25);
 
     function spawnEmber(ox = FIRE_X, oy = FIRE_Y, burst = false) {
-      if (embers.length >= (burst ? 140 : 95)) return;
-      const spreadX = burst ? 44 : 30;
+      if (embers.length >= (burst ? 160 : 120)) return;
+      const spreadX = burst ? 44 : 24;
       const angle = burst
         ? -Math.PI / 2 + (rng() - 0.5) * 1.15
-        : -Math.PI / 2 + (rng() - 0.5) * 0.52;
+        : -Math.PI / 2 + (rng() - 0.5) * 0.38;
       const speed = burst
         ? 145 + rng() * 265
-        : 45 + rng() * 88;
+        : 65 + rng() * 118;
       embers.push({
         x: ox + (rng() - 0.5) * spreadX,
-        y: oy + (rng() - 0.5) * (burst ? 18 : 10),
+        y: oy - (burst ? 0 : 18) + (rng() - 0.5) * (burst ? 18 : 16),
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: burst ? 1.8 + rng() * 2.9 : 1.1 + rng() * 1.9,
+        size: burst ? 1.8 + rng() * 2.9 : 1.0 + rng() * 1.75,
         age: 0,
-        life: burst ? 1.2 + rng() * 1.35 : 1.6 + rng() * 1.7,
-        hue: 22 + rng() * 30,
+        life: burst ? 1.2 + rng() * 1.35 : 1.45 + rng() * 1.5,
+        hue: 28 + rng() * 26,
         wobble: rng() * Math.PI * 2,
       });
     }
@@ -366,13 +368,14 @@ export default function ChristmasPage({
     }
     burstRef.current = spawnSparkBurst;
 
-    function launchSkyShot(tx: number, ty: number) {
+    function launchSkyShot(tx: number, ty: number, silent = false) {
       if (skyShots.length >= 6) skyShots.shift();
       const rgb = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
-      const sx = Math.max(24, Math.min(W - 24, tx + (Math.random() - 0.5) * 80));
-      const sy = H + 10;
+      // Launch from behind the central treeline (~49% height, between the two buildings)
+      const sx = W * (0.40 + Math.random() * 0.22);
+      const sy = H * 0.49;
       const clampedX = Math.max(28, Math.min(W - 28, tx));
-      const clampedY = Math.max(36, Math.min(H - 60, ty));
+      const clampedY = Math.max(36, Math.min(H * 0.34, ty));
       skyShots.push({
         x: sx,
         y: sy,
@@ -381,16 +384,17 @@ export default function ChristmasPage({
         tx: clampedX,
         ty: clampedY,
         age: 0,
-        dur: 0.26 + Math.random() * 0.08, // Ultra-snappy rocket flight
+        dur: silent ? 0.42 + Math.random() * 0.16 : 0.26 + Math.random() * 0.08,
         color: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`,
         rgb,
+        silent,
       });
-      playSkyShotLaunch();
+      if (!silent) playSkyShotLaunch();
     }
-    skyShotRef.current = launchSkyShot;
+    skyShotRef.current = (tx, ty) => launchSkyShot(tx, ty, false);
 
     function explodeSkyShot(shot: SkyShot) {
-      playSkyShotBoom();
+      if (!shot.silent) playSkyShotBoom();
       if (blastFlashes.length < 6) {
         blastFlashes.push({
           x: shot.tx,
@@ -472,25 +476,32 @@ export default function ChristmasPage({
       lastNow = now;
       clock += dt;
 
-      // Ambient steady stream of bonfire embers
-      spawnAcc += dt * 16;
+      // Lively steady plume of golden bonfire sparks drifting upward
+      spawnAcc += dt * 26;
       while (spawnAcc >= 1) {
         spawnAcc -= 1;
         spawnEmber();
       }
 
-      // Periodically burst sky fireworks behind the wish text
+      // Periodically launch automatic sky shots into the upper sky (silent so no unprompted audio)
       if (clock >= nextBurst) {
         spawnSkyFirework();
-        nextBurst = clock + 1.15 + rng() * 0.95;
+        launchSkyShot(W * (0.28 + rng() * 0.54), H * (0.08 + rng() * 0.2), true);
+        nextBurst = clock + 1.05 + rng() * 0.9;
       }
 
-      // Fade firework trails cleanly on offscreen trail canvas
-      trailCtx.save();
-      trailCtx.globalCompositeOperation = 'destination-out';
-      trailCtx.fillStyle = 'rgba(0,0,0,0.12)';
-      trailCtx.fillRect(0, 0, W, SKY_H);
-      trailCtx.restore();
+      // Clear offscreen trail canvas completely once particles finish so zero residual alpha ghosts remain
+      if (fwParticles.length === 0) {
+        trailCtx.globalCompositeOperation = 'source-over';
+        trailCtx.clearRect(0, 0, W, SKY_H);
+      } else {
+        // Fast clean decay avoiding 8-bit destination-out quantization ghosting
+        trailCtx.save();
+        trailCtx.globalCompositeOperation = 'destination-out';
+        trailCtx.fillStyle = 'rgba(0,0,0,0.22)';
+        trailCtx.fillRect(0, 0, W, SKY_H);
+        trailCtx.restore();
+      }
 
       trailCtx.save();
       trailCtx.globalCompositeOperation = 'lighter';
@@ -513,6 +524,9 @@ export default function ChristmasPage({
       fwParticles.length = fpw;
       trailCtx.restore();
 
+      // Always reset composite state before clearing main canvas so no previous frame lingers
+      ctx!.globalAlpha = 1;
+      ctx!.globalCompositeOperation = 'source-over';
       ctx!.clearRect(0, 0, W, H);
 
       // 1. Animated shining dot stars (ultra-fast fillRect for dots, crisp glints on top stars)
@@ -540,15 +554,16 @@ export default function ChristmasPage({
       ctx!.drawImage(trailCanvas, 0, 0);
       ctx!.restore();
 
-      // 2. Pre-baked bonfire flame puffs (zero per-frame gradient allocations!)
+      // 2. Glowing bonfire flame tongues seated directly inside the brick fire pit
       ctx!.save();
       ctx!.globalCompositeOperation = 'lighter';
       for (let f = 0; f < 4; f++) {
-        const phase = clock * (7.2 + f * 1.35) + f * 1.8;
-        const fx = FIRE_X + (f - 1.5) * 16 + Math.sin(phase) * 5;
-        const fh = 96 + Math.sin(phase * 1.3) * 24 + (f === 1 || f === 2 ? 22 : 0);
-        const fw = 52 + Math.cos(phase * 0.9) * 10;
-        ctx!.drawImage(flameSprite, fx - fw * 0.5, FIRE_Y - fh * 0.72, fw, fh);
+        const phase = clock * (7.8 + f * 1.45) + f * 1.8;
+        const centerBoost = f === 1 || f === 2 ? 1 : 0;
+        const fx = FIRE_X + (f - 1.5) * 11 + Math.sin(phase) * 4;
+        const fh = 108 + Math.sin(phase * 1.35) * 20 + centerBoost * 24;
+        const fw = 42 + Math.cos(phase * 0.9) * 7 + centerBoost * 5;
+        ctx!.drawImage(flameSprite, fx - fw * 0.5, FIRE_Y - fh * 0.62, fw, fh);
       }
       ctx!.restore();
 
@@ -609,7 +624,7 @@ export default function ChristmasPage({
           ctx!.lineWidth = 3.2;
           ctx!.lineCap = 'round';
           ctx!.beginPath();
-          ctx!.moveTo(prevX, prevY + 20 * (1 - t));
+          ctx!.moveTo(prevX, Math.min(H * 0.5, prevY + 14 * (1 - t)));
           ctx!.lineTo(s.x, s.y);
           ctx!.stroke();
 
@@ -730,6 +745,14 @@ export default function ChristmasPage({
       if (rafId !== 0) cancelAnimationFrame(rafId);
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      skyShots.length = 0;
+      tapSparks.length = 0;
+      blastFlashes.length = 0;
+      fwParticles.length = 0;
+      trailCtx.globalCompositeOperation = 'source-over';
+      trailCtx.clearRect(0, 0, W, SKY_H);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, W, H);
     };
   }, [startPlay, loadVideo]);
 
@@ -815,7 +838,6 @@ export default function ChristmasPage({
           key={loadVideo ? 'hero-active' : 'hero-idle'}
           ref={videoRef}
           className="hp-bg-video"
-          src={loadVideo ? assetUrl('videos/hero-bg.mp4') : undefined}
           poster={assetUrl('images/hero-poster.webp')}
           autoPlay={startPlay && loadVideo}
           loop
@@ -832,14 +854,14 @@ export default function ChristmasPage({
             vid.currentTime = 0;
             vid.play().catch(() => {});
           }}
-        />
-      </div>
-
-      {/* Animated pulsing moonlight glow & soft rotating rays anchored to the moon */}
-      <div className="hp-moon-wrap" aria-hidden="true">
-        <span className="hp-moon-rays" />
-        <span className="hp-moon-glow" />
-        <span className="hp-moon-core" />
+        >
+          {loadVideo && (
+            <>
+              <source src={assetUrl('videos/hero-bg.webm')} type="video/webm" />
+              <source src={assetUrl('videos/hero-bg.mp4')} type="video/mp4" />
+            </>
+          )}
+        </video>
       </div>
 
       {/* Warm pulsing ambient bonfire glow */}
@@ -847,20 +869,6 @@ export default function ChristmasPage({
 
       {/* Live shining dot stars, gentle flame glow & tap-to-burst sparks canvas */}
       <canvas ref={canvasRef} width={W} height={H} className="hp-fx-canvas" />
-
-      {/* Festive golden Happy / New Year / 2027 headline centered cleanly in the dark sky pocket */}
-      <div className="hp-sky-title" aria-label="Happy New Year 2027">
-        <span className="hp-sky-happy">Happy</span>
-        <span className="hp-sky-newyear">New Year</span>
-        <div className="hp-sky-divider" aria-hidden="true">
-          <span />
-          <svg viewBox="0 0 16 16" width="10" height="10">
-            <path d="M8,1 L10,6 L15,8 L10,10 L8,15 L6,10 L1,8 L6,6 Z" fill="#ffe89c" />
-          </svg>
-          <span className="right" />
-        </div>
-        <span className="hp-sky-year">2027</span>
-      </div>
 
       {/* Two hanging golden stars (top-left: 1 long, 1 shorter) with tap-to-shine + chime sound */}
       <div className="hp-hanging-stars">
