@@ -231,8 +231,22 @@ export default function FinalePage() {
       },
       { threshold: 0.12 },
     );
+    const fullObserver = new IntersectionObserver(
+      entries => {
+        if (entries[0]?.isIntersecting) {
+          stage.classList.add('stars-visible');
+        } else {
+          stage.classList.remove('stars-visible');
+        }
+      },
+      { threshold: 0.92 },
+    );
     observer.observe(stage);
-    return () => observer.disconnect();
+    fullObserver.observe(stage);
+    return () => {
+      observer.disconnect();
+      fullObserver.disconnect();
+    };
   }, []);
 
   // Build exact normal-offset filmstrip geometry once and animate cleanly in SVG coords

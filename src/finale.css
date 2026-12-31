@@ -49,10 +49,23 @@
   animation: jFadeUp 0.7s 0.08s ease-out forwards;
 }
 
-/* Mirrored top-right hanging golden stars reusing Hero star styles */
+/* Mirrored top-right hanging golden stars reusing Hero star styles (hidden until last page is fully open) */
 .hp-hanging-stars--right {
   inset: 0 0 auto auto;
   z-index: 6;
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  pointer-events: none;
+  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.journey-stage.stars-visible .hp-hanging-stars--right {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.journey-stage:not(.stars-visible) .hp-hanging-stars--right .hp-hang-star {
+  pointer-events: none;
 }
 
 .hp-hang-right-long {
