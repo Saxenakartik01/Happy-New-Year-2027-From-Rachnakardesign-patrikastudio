@@ -104,7 +104,7 @@ export default function Snow({
 
       if (!w || !h) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, w < 520 ? 1.25 : 1.5);
 
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
@@ -131,10 +131,12 @@ export default function Snow({
       raf = 0;
       if (!inView || document.hidden) return;
 
-      const dt = Math.min(0.05, (t - last) / 1000 || 0);
-      last = t;
-
-      draw(dt);
+      const dt = (t - last) / 1000 || 0;
+      // Smooth ~33fps canvas pacing halves mobile GPU fillrate while keeping snowfall silky
+      if (dt >= 0.028) {
+        last = t;
+        draw(Math.min(0.05, dt));
+      }
       raf = requestAnimationFrame(loop);
     };
 

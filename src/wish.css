@@ -65,6 +65,13 @@
   border-radius: inherit;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .field-box input,
+  .field-box textarea {
+    font-size: max(16px, 24em);
+  }
+}
+
 .field-message { height: 110em; }
 .field-message label { height: 68em; }
 .field-message label span { font-stretch: 83%; }

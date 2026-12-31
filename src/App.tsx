@@ -27,24 +27,37 @@ export default function App() {
   const [dialog, setDialog] = useState<'brands' | 'wish' | null>(null);
   const [introState, setIntroState] = useState<'visible' | 'fading' | 'done'>('visible');
   const [introStarted, setIntroStarted] = useState(false);
+  const [heroVideoReady, setHeroVideoReady] = useState(false);
 
   useEffect(() => {
     if (introState !== 'visible') return;
     window.scrollTo(0, 0);
     const html = document.documentElement;
     const body = document.body;
+    const scroller = pagesRef.current;
     const prevHtmlOverflow = html.style.overflow;
     const prevBodyOverflow = body.style.overflow;
     const prevBodyOverscroll = body.style.overscrollBehavior;
+    const prevScrollerOverflowY = scroller?.style.overflowY ?? '';
+    const prevScrollerTouchAction = scroller?.style.touchAction ?? '';
 
     html.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
     body.style.overscrollBehavior = 'none';
+    if (scroller) {
+      scroller.scrollTop = 0;
+      scroller.style.overflowY = 'hidden';
+      scroller.style.touchAction = 'none';
+    }
 
     return () => {
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
       body.style.overscrollBehavior = prevBodyOverscroll;
+      if (scroller) {
+        scroller.style.overflowY = prevScrollerOverflowY;
+        scroller.style.touchAction = prevScrollerTouchAction;
+      }
     };
   }, [introState]);
 
@@ -53,6 +66,7 @@ export default function App() {
     const scroller = pagesRef.current;
     if (!scroller) return;
     let rafId = 0;
+    let lastP = -1;
 
     function update() {
       rafId = 0;
@@ -60,31 +74,47 @@ export default function App() {
       const h = scroller.clientHeight || 1;
       // Progress 0 -> 1 over the first 78% of one screen scroll
       const p = Math.max(0, Math.min(1, scroller.scrollTop / (h * 0.78)));
+      if (Math.abs(p - lastP) < 0.002) return;
+      lastP = p;
       scroller.style.setProperty('--hp-p', p.toFixed(3));
-      if (p > 0.005) {
-        if (scroller.dataset.scrolling !== 'true') scroller.dataset.scrolling = 'true';
-      } else if (scroller.dataset.scrolling !== 'false') {
-        scroller.dataset.scrolling = 'false';
+      const isScrolling = p > 0.005 ? 'true' : 'false';
+      if (scroller.dataset.scrolling !== isScrolling) {
+        scroller.dataset.scrolling = isScrolling;
       }
     }
+
+    let lastW = scroller.clientWidth;
+    let lastH = scroller.clientHeight;
 
     function onScroll() {
       if (rafId === 0) rafId = requestAnimationFrame(update);
     }
 
+    function onResize() {
+      if (!scroller) return;
+      const w = scroller.clientWidth;
+      const h = scroller.clientHeight;
+      // Ignore small vertical-only address bar show/hide jitters on mobile Chrome/Safari
+      if (w === lastW && Math.abs(h - lastH) < 120) return;
+      lastW = w;
+      lastH = h;
+      onScroll();
+    }
+
     update();
     scroller.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       if (rafId !== 0) cancelAnimationFrame(rafId);
       scroller.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
   function finishIntro() {
+    setHeroVideoReady(true);
     setIntroState('fading');
-    window.setTimeout(() => setIntroState('done'), 1150);
+    window.setTimeout(() => setIntroState('done'), 760);
   }
 
   useEffect(() => {
@@ -140,7 +170,10 @@ export default function App() {
             {section === 'finale' ? (
               <FinalePage />
             ) : (
-              <ChristmasPage startPlay={introState !== 'visible'} />
+              <ChristmasPage
+                loadVideo={heroVideoReady || introState !== 'visible'}
+                startPlay={introState !== 'visible'}
+              />
             )}
             {section === 'christmas' && introState !== 'done' && (
               <>
@@ -148,6 +181,7 @@ export default function App() {
                   <ScratchIntro
                     started={introStarted}
                     onStart={() => setIntroStarted(true)}
+                    onNearEnd={() => setHeroVideoReady(true)}
                     onComplete={finishIntro}
                   />
                 </div>

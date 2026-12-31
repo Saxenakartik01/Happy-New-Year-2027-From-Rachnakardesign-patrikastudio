@@ -1,0 +1,551 @@
+{
+  "generated_at": "2026-12-31T17:25:01+05:30",
+  "project": "/Users/mac/Downloads/New year Wish ",
+  "backups": [
+    {
+      "path": "backups/videos/hero-original.mp4",
+      "bytes": 7230692,
+      "sha256": "a1fcf18936e6be3007ec863dc134d213d4f6180212aee11bc3e5a789b9dada6e",
+      "media": {
+        "kind": "video",
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 4.708,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "h264",
+            "width": 720,
+            "height": 1280,
+            "pix_fmt": "yuv420p",
+            "fps": 24.0
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "sample_rate": 48000,
+            "channels": 2
+          }
+        ]
+      }
+    },
+    {
+      "path": "backups/videos/intro-original.mp4",
+      "bytes": 15025332,
+      "sha256": "020527ec6f116303c71dfa3cf8aacef28e6f82db54ce551ccf06092897ea6e2a",
+      "media": {
+        "kind": "video",
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 10.027,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "h264",
+            "width": 720,
+            "height": 1280,
+            "pix_fmt": "yuv420p",
+            "fps": 24.0
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "sample_rate": 48000,
+            "channels": 2
+          }
+        ]
+      }
+    }
+  ],
+  "public_assets": [
+    {
+      "path": "public/font-licenses.txt",
+      "bytes": 5088,
+      "sha256": "22812e1cd02e76f497d1423d3e753500f6e614b9fd9010d2c933893ddeb5a6e9",
+      "media": {
+        "kind": "other",
+        "format": "txt"
+      }
+    },
+    {
+      "path": "public/images/hero/logo-patrika.avif",
+      "bytes": 12273,
+      "sha256": "4857a84e51c4b4301b7bb4d17d5b31748f1ff252b1678ac52be19553e73a8f7f",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 523,
+        "height": 556,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero/logo-patrika.png",
+      "bytes": 31470,
+      "sha256": "c5a89d530bc812f49d2db5c4043ca332bdf33f8e74f910f669637b84db95ab7b",
+      "media": {
+        "kind": "image",
+        "format": "PNG",
+        "width": 523,
+        "height": 556,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero/logo-patrika.webp",
+      "bytes": 16424,
+      "sha256": "1835a8442465ed0023ab535d009759d0b9e95a90e65fb1e3033d01431ba25a47",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 523,
+        "height": 556,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero/logo-rachnakar-light.avif",
+      "bytes": 10703,
+      "sha256": "87f37466d86c391c15a8b75c5fba170d742817d649ecea7cff94729195da5d6a",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 738,
+        "height": 233,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero/logo-rachnakar-light.png",
+      "bytes": 24827,
+      "sha256": "e500781ef3c267a12463db986641b23730e86b1eb12ab747a178bd7ccba559b2",
+      "media": {
+        "kind": "image",
+        "format": "PNG",
+        "width": 738,
+        "height": 233,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero/logo-rachnakar-light.webp",
+      "bytes": 15130,
+      "sha256": "27b4cac8728f05faea5224f02103e9c54655b236a9468b445a931f1e1dcaa178",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 738,
+        "height": 233,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero-hanging-star.avif",
+      "bytes": 48851,
+      "sha256": "3312b71234237fc858961c485b77d3f7f6f0a1ec9a9212cb73aaac7c3d99f12d",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 514,
+        "height": 607,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero-hanging-star.png",
+      "bytes": 337790,
+      "sha256": "b74b4075f7638b39cdf2225175cdff94f6dd2d96687b6d086d560cfe991ec179",
+      "media": {
+        "kind": "image",
+        "format": "PNG",
+        "width": 514,
+        "height": 607,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero-hanging-star.webp",
+      "bytes": 47890,
+      "sha256": "cc2355b4ab19547a03dbf49817c450d00a91ecc0671aee001bd47e0b3c55e8da",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 514,
+        "height": 607,
+        "mode": "RGBA"
+      }
+    },
+    {
+      "path": "public/images/hero-poster.avif",
+      "bytes": 67540,
+      "sha256": "4a6ab582f6cd9e429630d58561d3c8d742fdab9e062066996ca00f6e36f38982",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 720,
+        "height": 1280,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/hero-poster.webp",
+      "bytes": 111766,
+      "sha256": "0033f720a9b302a58fd12d285025460bec043a7332a55701790a3fd986547458",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 720,
+        "height": 1280,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/intro-poster.avif",
+      "bytes": 54867,
+      "sha256": "e955c9fcc847505055f0f81cf720214532315614e049b297e4056335e9f8c57b",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 720,
+        "height": 1280,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/intro-poster.webp",
+      "bytes": 90778,
+      "sha256": "50641cd546a69ad99accee9a1d0033b1c8d814d60c28ceb9bae46de7bb1b48ce",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 720,
+        "height": 1280,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-1.avif",
+      "bytes": 65544,
+      "sha256": "698531cc799dcb767465d61770567e0c7fb7ef94702fa1e822ce678305587098",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 720,
+        "height": 472,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-1.jpg",
+      "bytes": 93124,
+      "sha256": "fe3164d16f64ea324383aa6342d2b3f7bb822931a15b10dba6218e766e7b202d",
+      "media": {
+        "kind": "image",
+        "format": "JPEG",
+        "width": 720,
+        "height": 472,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-1.webp",
+      "bytes": 63424,
+      "sha256": "7f2aa88bd9c998b871c15831d527cfc517d01e5a5bcc4a7564455e1caef41d0e",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 720,
+        "height": 472,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-2.avif",
+      "bytes": 39030,
+      "sha256": "b5b554515abca96d88f9f785f2d819ec7e738b40d1bbf5dcb995347dee23dd72",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 739,
+        "height": 354,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-2.jpg",
+      "bytes": 57577,
+      "sha256": "3852f0216655f66542aaeb4c276ce7e37a352bde5f1fd10291cc16943989c5df",
+      "media": {
+        "kind": "image",
+        "format": "JPEG",
+        "width": 739,
+        "height": 354,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-2.webp",
+      "bytes": 41058,
+      "sha256": "518fa90cfacc5e31d02547995ef147f39d2e27d9e3fc4da54110928cdd9e164a",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 739,
+        "height": 354,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-3.avif",
+      "bytes": 44928,
+      "sha256": "3fe380ebd905a8b6bf080a7f4827a86c794e63635eef238bb410edb5da68f555",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 664,
+        "height": 380,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-3.jpg",
+      "bytes": 66974,
+      "sha256": "c577bea1f1ac243f8838beee1e802a6449cb3970d4b3ec2088625b0fb409e73a",
+      "media": {
+        "kind": "image",
+        "format": "JPEG",
+        "width": 664,
+        "height": 380,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-3.webp",
+      "bytes": 48590,
+      "sha256": "65f3565b12a4410d7dfba1d9e0dc18789fe1aa3fe6dd430849c03e9b6cd53848",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 664,
+        "height": 380,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-4.avif",
+      "bytes": 42454,
+      "sha256": "8971e05bfb7688206339ccc3cc726c3a74ca06b3961c66ae40ee5ef443b58cda",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 678,
+        "height": 452,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-4.jpg",
+      "bytes": 61805,
+      "sha256": "21bb2e89945c5c81aa7a6badf860e5010808ec864172ec3ec7d69221dcc36452",
+      "media": {
+        "kind": "image",
+        "format": "JPEG",
+        "width": 678,
+        "height": 452,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-4.webp",
+      "bytes": 45506,
+      "sha256": "0ce8b2b35db98ddaab0b18f9765d7e0a942fc32937f7be8da7b218547127860a",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 678,
+        "height": 452,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-5.avif",
+      "bytes": 79739,
+      "sha256": "228d353d37b7ede293397fdbd8ca3506f26cd9cf36ae7c3736cf05fe33884104",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 662,
+        "height": 420,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-5.jpg",
+      "bytes": 116822,
+      "sha256": "f9cd0d75d5165a3630153ae370a32b035d32f9affd4e6397ef8d2290ddbe8715",
+      "media": {
+        "kind": "image",
+        "format": "JPEG",
+        "width": 662,
+        "height": 420,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-5.webp",
+      "bytes": 92216,
+      "sha256": "fb2a0375864910986f64b08f8b179660655907885a7e1d77acb5878cc63917e6",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 662,
+        "height": 420,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-6.avif",
+      "bytes": 40550,
+      "sha256": "7f41914ff8e49282a6ac0eb6fcfc9594600ed0393b227c3536801193eb933727",
+      "media": {
+        "kind": "image",
+        "format": "AVIF",
+        "width": 612,
+        "height": 413,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-6.jpg",
+      "bytes": 58159,
+      "sha256": "d607d638200e05a5c81bca2d2da4c95ca61a9dc766dd3caf2cbfd000966fdf58",
+      "media": {
+        "kind": "image",
+        "format": "JPEG",
+        "width": 612,
+        "height": 413,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/roll/memory-6.webp",
+      "bytes": 44858,
+      "sha256": "ed76c5ae37ed7f7459a2b419f120d9b2504c7edbc9bfaa4f423de1ddfb2d22ea",
+      "media": {
+        "kind": "image",
+        "format": "WEBP",
+        "width": 612,
+        "height": 413,
+        "mode": "RGB"
+      }
+    },
+    {
+      "path": "public/images/studios.svg",
+      "bytes": 16139,
+      "sha256": "331532bab39a08a4dfe7e413ac8f1fbef52fa6dcb45b27f671bc3fa9e2221454",
+      "media": {
+        "kind": "other",
+        "format": "svg"
+      }
+    },
+    {
+      "path": "public/lotus.svg",
+      "bytes": 387,
+      "sha256": "1712d5d8097705638a80ef4dea9d7c5ec1c47e41a514a19d16991a92a3118423",
+      "media": {
+        "kind": "other",
+        "format": "svg"
+      }
+    },
+    {
+      "path": "public/videos/hero-bg.mp4",
+      "bytes": 1333722,
+      "sha256": "242ed087500722f60b3ea9a3da922a25fd71d3f8d26d0183647dd32311c946ca",
+      "media": {
+        "kind": "video",
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 4.708,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "h264",
+            "width": 720,
+            "height": 1280,
+            "pix_fmt": "yuv420p",
+            "fps": 24.0
+          }
+        ]
+      }
+    },
+    {
+      "path": "public/videos/hero-bg.webm",
+      "bytes": 1559601,
+      "sha256": "de007251de792f309595e062db08ba34383673b68de9f726f12e6804c81fcf13",
+      "media": {
+        "kind": "video",
+        "format": "matroska,webm",
+        "duration_s": 4.709,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "vp9",
+            "width": 720,
+            "height": 1280,
+            "pix_fmt": "yuv420p",
+            "fps": 24.0
+          }
+        ]
+      }
+    },
+    {
+      "path": "public/videos/intro-video.mp4",
+      "bytes": 3180317,
+      "sha256": "594b1521bc24fe49da59052b7d1d536ee34f6dfd76208ff5b9d3a8f9a1a08455",
+      "media": {
+        "kind": "video",
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 10.027,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "h264",
+            "width": 720,
+            "height": 1280,
+            "pix_fmt": "yuv420p",
+            "fps": 24.0
+          },
+          {
+            "type": "audio",
+            "codec": "aac",
+            "sample_rate": 48000,
+            "channels": 2
+          }
+        ]
+      }
+    },
+    {
+      "path": "public/videos/intro-video.webm",
+      "bytes": 3633490,
+      "sha256": "0cf5e4f452c21c0e8099336f0fe8af0912335ecfba8e381c56e4a1d4867086a3",
+      "media": {
+        "kind": "video",
+        "format": "matroska,webm",
+        "duration_s": 10.034,
+        "streams": [
+          {
+            "type": "video",
+            "codec": "vp9",
+            "width": 720,
+            "height": 1280,
+            "pix_fmt": "yuv420p",
+            "fps": 24.0
+          },
+          {
+            "type": "audio",
+            "codec": "opus",
+            "sample_rate": 48000,
+            "channels": 2
+          }
+        ]
+      }
+    }
+  ]
+}

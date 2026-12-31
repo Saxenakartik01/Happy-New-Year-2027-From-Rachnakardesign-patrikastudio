@@ -1,40 +1,55 @@
 import { useEffect, useRef, useState } from 'react';
 import Snow from './Snow';
+import { assetUrl } from './asset';
 
 type FrameItem = {
-  src: string;
+  base: string;
+  w: number;
+  h: number;
   title: string;
   note: string;
 };
 
 const FRAMES: ReadonlyArray<FrameItem> = [
   {
-    src: '/images/roll/memory-1.jpg',
+    base: '/images/roll/memory-1',
+    w: 720,
+    h: 472,
     title: 'Golden Toast to 2026',
     note: 'Sparklers, confetti, and heartfelt cheers all around.',
   },
   {
-    src: '/images/roll/memory-2.jpg',
+    base: '/images/roll/memory-2',
+    w: 739,
+    h: 354,
     title: 'Family Evening Together',
     note: 'Warmth, feast, and smiles shared across every generation.',
   },
   {
-    src: '/images/roll/memory-3.jpg',
+    base: '/images/roll/memory-3',
+    w: 664,
+    h: 380,
     title: 'Burst of Joy',
     note: 'Unforgettable laughter as the confetti rained down.',
   },
   {
-    src: '/images/roll/memory-4.jpg',
+    base: '/images/roll/memory-4',
+    w: 678,
+    h: 452,
     title: 'Sparkling Midnight',
     note: 'Raising a glass beneath golden lights and sparklers.',
   },
   {
-    src: '/images/roll/memory-5.jpg',
+    base: '/images/roll/memory-5',
+    w: 662,
+    h: 420,
     title: 'Beats of Celebration',
     note: 'Vibrant traditions, colors, and rhythms uniting everyone.',
   },
   {
-    src: '/images/roll/memory-6.jpg',
+    base: '/images/roll/memory-6',
+    w: 612,
+    h: 413,
     title: 'Together in Agra',
     note: 'Timeless memories framed against the iconic Taj Mahal.',
   },
@@ -58,6 +73,24 @@ const SPROCKET_COUNT = 36; // Crisp rounded-rect sprocket holes moving in exact 
 const LUT_STEPS = 320;
 const SCROLL_SPEED = 0.048; // Smooth scenic left -> right train pace
 const JCB_SPEED = 0.088; // Friendly snow-plowing pace along the top edge of the filmstrip
+const SPROCKET_HW = 5.5;
+const SPROCKET_HH = 6.0;
+
+// Build a rotated rounded-rectangle subpath string directly into one batched SVG <path>
+function appendSprocketRect(out: string[], cx: number, cy: number, tx: number, ty: number, nx: number, ny: number) {
+  // Use rotated basis vectors (tx, ty) along curve and (nx, ny) upward normal
+  const x0 = cx - tx * SPROCKET_HW - nx * SPROCKET_HH;
+  const y0 = cy - ty * SPROCKET_HW - ny * SPROCKET_HH;
+  const x1 = cx + tx * SPROCKET_HW - nx * SPROCKET_HH;
+  const y1 = cy + ty * SPROCKET_HW - ny * SPROCKET_HH;
+  const x2 = cx + tx * SPROCKET_HW + nx * SPROCKET_HH;
+  const y2 = cy + ty * SPROCKET_HW + ny * SPROCKET_HH;
+  const x3 = cx - tx * SPROCKET_HW + nx * SPROCKET_HH;
+  const y3 = cy - ty * SPROCKET_HW + ny * SPROCKET_HH;
+  out.push(
+    `M${x0.toFixed(1)},${y0.toFixed(1)}L${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}L${x3.toFixed(1)},${y3.toFixed(1)}Z`,
+  );
+}
 
 type CurveLUT = {
   x: Float32Array;
@@ -136,8 +169,7 @@ export default function FinalePage() {
   const topSheenRef = useRef<SVGPathElement>(null);
   const botSheenRef = useRef<SVGPathElement>(null);
   const frameRefs = useRef<Array<SVGGElement | null>>([]);
-  const topHoleRefs = useRef<Array<SVGRectElement | null>>([]);
-  const botHoleRefs = useRef<Array<SVGRectElement | null>>([]);
+  const sprocketsPathRef = useRef<SVGPathElement | null>(null);
   const snowClipRef = useRef<SVGRectElement | null>(null);
   const snowBankRef = useRef<SVGPathElement | null>(null);
   const jcbRef = useRef<SVGGElement | null>(null);
@@ -145,6 +177,8 @@ export default function FinalePage() {
   const wheelFrontRef = useRef<SVGGElement | null>(null);
   const puffRefs = useRef<Array<SVGCircleElement | null>>([]);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const openRef = useRef(false);
+  openRef.current = openIdx !== null;
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -192,25 +226,29 @@ export default function FinalePage() {
     let inView = false;
     let pageVisible = !document.hidden;
     let lastNow = performance.now();
+    const sprocketParts: string[] = new Array(SPROCKET_COUNT * 2);
 
     function applyPositions() {
-      // Position rounded sprocket holes identically on both rails along exact curve normals
+      // Batch all 72 sprocket perforations into ONE single SVG <path> write (cuts 72 DOM mutations -> 1!)
+      let spIdx = 0;
       for (let s = 0; s < SPROCKET_COUNT; s++) {
         const u = (progress + s / SPROCKET_COUNT) % 1;
         const p = sampleLUT(lut, u);
-        const topEl = topHoleRefs.current[s];
-        const botEl = botHoleRefs.current[s];
-        const tx = p.x + p.nx * SPROCKET_OFFSET;
-        const ty = p.y + p.ny * SPROCKET_OFFSET;
-        const bx = p.x - p.nx * SPROCKET_OFFSET;
-        const by = p.y - p.ny * SPROCKET_OFFSET;
-        const ang = p.deg.toFixed(2);
-        if (topEl) {
-          topEl.setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${ang})`);
-        }
-        if (botEl) {
-          botEl.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${ang})`);
-        }
+        // Recover unit tangent from upward normal (nx = ty, ny = -tx)
+        const tx = -p.ny;
+        const ty = p.nx;
+        const topCx = p.x + p.nx * SPROCKET_OFFSET;
+        const topCy = p.y + p.ny * SPROCKET_OFFSET;
+        const botCx = p.x - p.nx * SPROCKET_OFFSET;
+        const botCy = p.y - p.ny * SPROCKET_OFFSET;
+        appendSprocketRect(sprocketParts, topCx, topCy, tx, ty, p.nx, p.ny);
+        spIdx++;
+        appendSprocketRect(sprocketParts, botCx, botCy, tx, ty, p.nx, p.ny);
+        spIdx++;
+      }
+      if (sprocketsPathRef.current && spIdx > 0) {
+        sprocketsPathRef.current.setAttribute('d', sprocketParts.join(''));
+        sprocketParts.length = 0;
       }
 
       // Position photo frames dead-center between both sprocket rails
@@ -265,9 +303,12 @@ export default function FinalePage() {
       if (!inView || !pageVisible) return;
       const dt = Math.min(0.05, (now - lastNow) / 1000);
       lastNow = now;
-      progress = (progress + dt * SCROLL_SPEED) % 1;
-      jcbProgress = (jcbProgress + dt * JCB_SPEED) % 1;
-      applyPositions();
+      // Pause animation work while lightbox dialog is open so modal feels instant and GPU stays cool
+      if (!openRef.current) {
+        progress = (progress + dt * SCROLL_SPEED) % 1;
+        jcbProgress = (jcbProgress + dt * JCB_SPEED) % 1;
+        applyPositions();
+      }
       rafId = requestAnimationFrame(tick);
     }
 
@@ -304,24 +345,40 @@ export default function FinalePage() {
       className="journey-stage"
       aria-label="2026 to 2027 — One Beautiful Journey"
     >
-      {/* Gentle falling snow across the Last page */}
-      <Snow count={64} speed={0.85} size={1} className="journey-snow-layer" />
+      {/* Gentle falling snow across the Last page (lighter particle count for smooth 60fps mobile) */}
+      <Snow count={44} speed={0.85} size={1} className="journey-snow-layer" />
 
-      {/* Top-left original brand logos */}
+      {/* Top-left original brand logos (AVIF -> WebP -> PNG fallback) */}
       <div className="journey-top-logos">
-        <img
-          src="/images/hero/logo-rachnakar-light.png"
-          alt="Rachnakar Designs"
-          className="j-logo-rachnakar"
-          draggable={false}
-        />
+        <picture>
+          <source srcSet={assetUrl('images/hero/logo-rachnakar-light.avif')} type="image/avif" />
+          <source srcSet={assetUrl('images/hero/logo-rachnakar-light.webp')} type="image/webp" />
+          <img
+            src={assetUrl('images/hero/logo-rachnakar-light.png')}
+            alt="Rachnakar Designs"
+            width="738"
+            height="233"
+            loading="lazy"
+            decoding="async"
+            className="j-logo-rachnakar"
+            draggable={false}
+          />
+        </picture>
         <span className="j-logo-vline" aria-hidden="true" />
-        <img
-          src="/images/hero/logo-patrika.png"
-          alt="Patrika Studio"
-          className="j-logo-patrika"
-          draggable={false}
-        />
+        <picture>
+          <source srcSet={assetUrl('images/hero/logo-patrika.avif')} type="image/avif" />
+          <source srcSet={assetUrl('images/hero/logo-patrika.webp')} type="image/webp" />
+          <img
+            src={assetUrl('images/hero/logo-patrika.png')}
+            alt="Patrika Studio"
+            width="523"
+            height="556"
+            loading="lazy"
+            decoding="async"
+            className="j-logo-patrika"
+            draggable={false}
+          />
+        </picture>
       </div>
 
       {/* Opening serif quote */}
@@ -393,33 +450,8 @@ export default function FinalePage() {
           <path ref={topSheenRef} fill="none" stroke="url(#filmEdgeGlow)" strokeWidth="1.6" />
           <path ref={botSheenRef} fill="none" stroke="url(#filmEdgeGlow)" strokeWidth="1.6" />
 
-          {/* Rounded cinema sprocket perforations moving in exact lockstep */}
-          <g fill="#f0e4c6" opacity="0.9">
-            {Array.from({ length: SPROCKET_COUNT }, (_, s) => (
-              <rect
-                key={`t-${s}`}
-                ref={el => { topHoleRefs.current[s] = el; }}
-                x="-5.5"
-                y="-6"
-                width="11"
-                height="12"
-                rx="2.3"
-                ry="2.3"
-              />
-            ))}
-            {Array.from({ length: SPROCKET_COUNT }, (_, s) => (
-              <rect
-                key={`b-${s}`}
-                ref={el => { botHoleRefs.current[s] = el; }}
-                x="-5.5"
-                y="-6"
-                width="11"
-                height="12"
-                rx="2.3"
-                ry="2.3"
-              />
-            ))}
-          </g>
+          {/* All 72 sprocket perforations batched into ONE path for minimal DOM overhead */}
+          <path ref={sprocketsPathRef} fill="#f0e4c6" opacity="0.9" stroke="#f0e4c6" strokeWidth="1.8" strokeLinejoin="round" />
 
           {/* Cinema memory frames riding dead-center between both sprocket rails */}
           {Array.from({ length: FRAME_COUNT }, (_, i) => {
@@ -454,9 +486,9 @@ export default function FinalePage() {
                   strokeWidth="1.6"
                   className="journey-gate-border"
                 />
-                {/* Photo clipped cleanly to the gate + zero-cost warm vintage tint overlay */}
+                {/* Photo clipped cleanly to the gate + zero-cost warm vintage tint overlay (no duplicate clipPath) */}
                 <image
-                  href={frame.src}
+                  href={assetUrl(`${frame.base}.webp`)}
                   x={-FRAME_W / 2}
                   y={-FRAME_H / 2}
                   width={FRAME_W}
@@ -470,8 +502,9 @@ export default function FinalePage() {
                   y={-FRAME_H / 2}
                   width={FRAME_W}
                   height={FRAME_H}
+                  rx="3.5"
+                  ry="3.5"
                   fill="rgba(165, 118, 56, 0.14)"
-                  clipPath="url(#filmFrameGate)"
                   pointerEvents="none"
                   className="journey-gate-tint"
                 />
@@ -589,7 +622,12 @@ export default function FinalePage() {
           <span className="right" />
         </div>
         <p className="journey-closing-body">
-          May you and your loved ones always find joy in togetherness, laughter and countless reasons to smile.
+          May 2027 bring endless happiness, laughter, and beautiful moments to you and your family.
+        </p>
+        <p className="journey-closing-body" style={{ marginTop: '2.2cqw' }}>
+          With warm wishes,
+          <br />
+          <strong>Rachnakar Designs &amp; Patrika Studio</strong>
         </p>
       </footer>
 
@@ -618,7 +656,11 @@ export default function FinalePage() {
             >
               ×
             </button>
-            <img src={openFrame.src} alt={openFrame.title} />
+            <picture>
+              <source srcSet={assetUrl(`${openFrame.base}.avif`)} type="image/avif" />
+              <source srcSet={assetUrl(`${openFrame.base}.webp`)} type="image/webp" />
+              <img src={assetUrl(`${openFrame.base}.jpg`)} alt={openFrame.title} width={openFrame.w} height={openFrame.h} decoding="async" />
+            </picture>
             <h3>{openFrame.title}</h3>
             <p>{openFrame.note}</p>
           </div>

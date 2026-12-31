@@ -28,6 +28,8 @@ export function GoldDivider({ y, scale = 1 }: { y: number; scale?: number }) {
   );
 }
 
+import { assetUrl } from './asset';
+
 export function LotusDivider() {
   return (
     <g transform="translate(470 97)" fill="#ffe79f">
@@ -68,5 +70,5 @@ export function Sparkles() {
 }
 
 export function BrandSignature({ className }: { className?: string }) {
-  return <img className={className} src="/images/studios.svg" alt="Rachnakar Designs and Patrika Studio" width="565" height="84" />;
+  return <img className={className} src={assetUrl('images/studios.svg')} alt="Rachnakar Designs and Patrika Studio" width="565" height="84" />;
 }

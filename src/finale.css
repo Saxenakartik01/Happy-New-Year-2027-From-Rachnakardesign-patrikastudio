@@ -5,6 +5,7 @@
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
+  contain: layout style paint;
   background:
     radial-gradient(ellipse 72% 30% at 50% 48%, rgba(255, 198, 92, 0.06) 0%, transparent 72%),
     #081228;
@@ -13,7 +14,7 @@
   user-select: none;
 }
 
-/* Subtle top merge veil softening the handoff into Last page */
+/* Seamless top merge veil connecting Last page with Hero bottom haze */
 .journey-stage::before {
   content: '';
   position: absolute;
@@ -27,9 +28,9 @@
     to bottom,
     #081228 0%,
     rgba(8, 18, 40, 0.55) 48%,
-    rgba(8, 18, 40, 0) 100%
+    transparent 100%
   );
-  opacity: calc(1 - var(--hp-p, 1) * 0.65);
+  opacity: calc(1 - var(--hp-p, 0) * 0.65);
 }
 
 /* Top-left original brand logos aligned to 6cqw left margin */
@@ -46,6 +47,11 @@
 
 .journey-stage.play .journey-top-logos {
   animation: jFadeUp 0.7s 0.08s ease-out forwards;
+}
+
+.journey-top-logos picture,
+.journey-lb-card picture {
+  display: contents;
 }
 
 .j-logo-rachnakar {
@@ -67,6 +73,7 @@
   width: auto;
   display: block;
   object-fit: contain;
+  margin-left: -1.6cqw;
 }
 
 /* Opening editorial quote left-aligned to exact same 6cqw margin */
@@ -93,7 +100,7 @@
   margin: 0;
 }
 
-/* Gentle falling snow canvas layer over the Last page */
+/* Gentle falling snow canvas layer over the Last page (isolated GPU layer) */
 .journey-snow-layer {
   position: absolute;
   inset: 0;
@@ -101,9 +108,11 @@
   height: 100%;
   z-index: 6;
   pointer-events: none;
+  transform: translateZ(0);
+  contain: strict;
 }
 
-/* Precision unified SVG curved 35mm cinema filmstrip roll */
+/* Precision unified SVG curved 35mm cinema filmstrip roll (isolated repaint layer) */
 .journey-curve-wrap {
   position: absolute;
   left: 0;
@@ -113,6 +122,8 @@
   aspect-ratio: 600 / 420;
   z-index: 5;
   overflow: visible;
+  transform: translateZ(0);
+  contain: layout style;
 }
 
 .journey-curve-svg {
@@ -186,7 +197,6 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.65));
 }
 
 .journey-closing-divider {
@@ -224,7 +234,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 2.8%;
+  bottom: max(2.8%, env(safe-area-inset-bottom));
   z-index: 5;
   display: flex;
   justify-content: center;
@@ -240,15 +250,13 @@
   background: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.09) 55%,
-    rgba(255, 255, 255, 0.16) 100%
+    rgba(255, 255, 255, 0.1) 55%,
+    rgba(255, 255, 255, 0.17) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.34);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 6px 18px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .journey-credit-text {
@@ -262,17 +270,16 @@
   color: transparent;
 }
 
-/* Lightbox popup when tapping any frame */
+/* Lightbox popup when tapping any frame (no heavy backdrop-filter stall on mobile GPUs) */
 .journey-lightbox {
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(5, 10, 22, 0.84);
-  backdrop-filter: blur(8px);
+  background: rgba(5, 10, 22, 0.9);
   display: grid;
   place-items: center;
   padding: 8cqw;
-  animation: jFadeIn 220ms ease-out;
+  animation: jFadeIn 180ms ease-out;
 }
 
 .journey-lb-card {

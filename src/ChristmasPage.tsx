@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { assetUrl } from './asset';
 
 const W = 600;
 const H = 1068;
@@ -23,6 +24,40 @@ type FwParticle = {
   age: number;
   life: number;
   color: string;
+};
+
+type SkyShot = {
+  x: number;
+  y: number;
+  sx: number;
+  sy: number;
+  tx: number;
+  ty: number;
+  age: number;
+  dur: number;
+  color: string;
+  rgb: readonly [number, number, number];
+};
+
+type TapSpark = {
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  size: number;
+  color: string;
+};
+
+type BlastFlash = {
+  x: number;
+  y: number;
+  age: number;
+  life: number;
+  radius: number;
 };
 
 type Ember = {
@@ -96,6 +131,44 @@ function playStarChime(variant: 'long' | 'short') {
   });
 }
 
+/** Fast crisp sky-shot launch whistle */
+function playSkyShotLaunch() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(320, now);
+  osc.frequency.exponentialRampToValueAtTime(1650, now + 0.24);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.032, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.28);
+}
+
+/** Snappy soft firework blast pop when the sky shot explodes */
+function playSkyShotBoom() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(150, now);
+  osc.frequency.exponentialRampToValueAtTime(38, now + 0.24);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.11, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.28);
+}
+
 /** Soft warm sparkle pop when releasing sparks from the bonfire */
 function playSparkPop() {
   const ctx = getAudioCtx();
@@ -115,29 +188,54 @@ function playSparkPop() {
   osc.stop(now + 0.26);
 }
 
-export default function ChristmasPage({ startPlay = true }: { startPlay?: boolean }) {
+export default function ChristmasPage({
+  loadVideo = true,
+  startPlay = true,
+}: {
+  loadVideo?: boolean;
+  startPlay?: boolean;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const burstRef = useRef<((cx?: number, cy?: number, count?: number) => void) | null>(null);
+  const skyShotRef = useRef<((tx: number, ty: number) => void) | null>(null);
   const startXRef = useRef<number | null>(null);
   const startYRef = useRef<number | null>(null);
   const movedRef = useRef(false);
   const [shineLongKey, setShineLongKey] = useState(0);
   const [shineShortKey, setShineShortKey] = useState(0);
 
+  function ensureHeroPlay() {
+    const vid = videoRef.current;
+    if (!vid || !loadVideo || !startPlay || document.hidden) return;
+    vid.muted = true;
+    vid.loop = true;
+    if (vid.ended) vid.currentTime = 0;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+    }
+  }
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || !loadVideo) return;
+    vid.muted = true;
+    vid.loop = true;
+    if (startPlay) ensureHeroPlay();
+  }, [loadVideo]);
+
   useEffect(() => {
     const stage = stageRef.current;
     const vid = videoRef.current;
     if (stage && startPlay) stage.classList.add('play');
-    if (vid) {
-      if (startPlay) {
-        vid.play().catch(() => {});
-      } else {
-        vid.pause();
-      }
+    if (!vid) return;
+    if (startPlay && loadVideo) {
+      ensureHeroPlay();
+    } else if (!startPlay) {
+      vid.pause();
     }
-  }, [startPlay]);
+  }, [startPlay, loadVideo]);
 
   useEffect(() => {
     if (!startPlay) return;
@@ -159,6 +257,19 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
     fGrad.addColorStop(1, 'rgba(255, 60, 0, 0)');
     fsCtx.fillStyle = fGrad;
     fsCtx.fillRect(0, 0, 64, 96);
+
+    // Pre-bake reusable blast flash glow sprite once for instant zero-cost firework booms
+    const flashSprite = document.createElement('canvas');
+    flashSprite.width = 96;
+    flashSprite.height = 96;
+    const flCtx = flashSprite.getContext('2d')!;
+    const flGrad = flCtx.createRadialGradient(48, 48, 2, 48, 48, 48);
+    flGrad.addColorStop(0, 'rgba(255, 255, 240, 0.95)');
+    flGrad.addColorStop(0.3, 'rgba(255, 224, 140, 0.62)');
+    flGrad.addColorStop(0.65, 'rgba(255, 160, 68, 0.18)');
+    flGrad.addColorStop(1, 'rgba(255, 120, 40, 0)');
+    flCtx.fillStyle = flGrad;
+    flCtx.fillRect(0, 0, 96, 96);
 
     const rng = createRng(202702);
     const stars: Star[] = Array.from({ length: 120 }, (_, i) => {
@@ -186,6 +297,9 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
 
     const embers: Ember[] = [];
     const fwParticles: FwParticle[] = [];
+    const skyShots: SkyShot[] = [];
+    const tapSparks: TapSpark[] = [];
+    const blastFlashes: BlastFlash[] = [];
     let rafId = 0;
     let inView = true;
     let pageVisible = !document.hidden;
@@ -252,6 +366,85 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
     }
     burstRef.current = spawnSparkBurst;
 
+    function launchSkyShot(tx: number, ty: number) {
+      if (skyShots.length >= 6) skyShots.shift();
+      const rgb = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+      const sx = Math.max(24, Math.min(W - 24, tx + (Math.random() - 0.5) * 80));
+      const sy = H + 10;
+      const clampedX = Math.max(28, Math.min(W - 28, tx));
+      const clampedY = Math.max(36, Math.min(H - 60, ty));
+      skyShots.push({
+        x: sx,
+        y: sy,
+        sx,
+        sy,
+        tx: clampedX,
+        ty: clampedY,
+        age: 0,
+        dur: 0.26 + Math.random() * 0.08, // Ultra-snappy rocket flight
+        color: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`,
+        rgb,
+      });
+      playSkyShotLaunch();
+    }
+    skyShotRef.current = launchSkyShot;
+
+    function explodeSkyShot(shot: SkyShot) {
+      playSkyShotBoom();
+      if (blastFlashes.length < 6) {
+        blastFlashes.push({
+          x: shot.tx,
+          y: shot.ty,
+          age: 0,
+          life: 0.28,
+          radius: 135,
+        });
+      }
+      // Keep particle cap safe for low-end mobile GPUs
+      if (tapSparks.length > 220) {
+        tapSparks.splice(0, tapSparks.length - 160);
+      }
+      const rgb = shot.rgb;
+      const outerCount = 42;
+      const innerCount = 20;
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (i / outerCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.12;
+        const speed = 155 + Math.random() * 145;
+        const boost = 0.9 + Math.random() * 0.28;
+        const r = Math.min(255, (rgb[0] * boost) | 0);
+        const g = Math.min(255, (rgb[1] * boost) | 0);
+        const b = Math.min(255, (rgb[2] * boost) | 0);
+        tapSparks.push({
+          x: shot.tx,
+          y: shot.ty,
+          px: shot.tx,
+          py: shot.ty,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          age: 0,
+          life: 0.72 + Math.random() * 0.42,
+          size: 2.2 + Math.random() * 1.4,
+          color: `rgb(${r},${g},${b})`,
+        });
+      }
+      for (let i = 0; i < innerCount; i++) {
+        const angle = (i / innerCount) * Math.PI * 2 + Math.random() * 0.2;
+        const speed = 55 + Math.random() * 80;
+        tapSparks.push({
+          x: shot.tx,
+          y: shot.ty,
+          px: shot.tx,
+          py: shot.ty,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          age: 0,
+          life: 0.48 + Math.random() * 0.28,
+          size: 1.9 + Math.random() * 1.1,
+          color: 'rgb(255,248,214)',
+        });
+      }
+    }
+
     // Seed ambient rising embers immediately
     for (let i = 0; i < 24; i++) {
       spawnEmber();
@@ -269,7 +462,13 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
     function tick(now: number) {
       rafId = 0;
       if (!inView || !pageVisible) return;
-      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      const elapsed = (now - lastNow) / 1000;
+      // Pace decorative FX canvas to ~33fps so the phone GPU gives full priority to smooth hero video playback
+      if (elapsed < 0.028) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(0.05, elapsed);
       lastNow = now;
       clock += dt;
 
@@ -386,28 +585,142 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
       embers.length = ew;
       ctx!.restore();
 
+      // 4. Interactive tap-to-launch fast sky shots, bright flashes & blasting streaks
+      if (skyShots.length > 0 || blastFlashes.length > 0 || tapSparks.length > 0) {
+        ctx!.save();
+        ctx!.globalCompositeOperation = 'lighter';
+
+        // Active rising rockets
+        let sw = 0;
+        for (let i = 0; i < skyShots.length; i++) {
+          const s = skyShots[i];
+          const prevX = s.x;
+          const prevY = s.y;
+          s.age += dt;
+          const t = Math.min(1, s.age / s.dur);
+          // Fast initial launch, snappy arrival right at tap point
+          const ease = 1 - Math.pow(1 - t, 2.2);
+          s.x = s.sx + (s.tx - s.sx) * ease;
+          s.y = s.sy + (s.ty - s.sy) * ease;
+
+          // Bright streaking rocket tail
+          ctx!.globalAlpha = 0.92;
+          ctx!.strokeStyle = s.color;
+          ctx!.lineWidth = 3.2;
+          ctx!.lineCap = 'round';
+          ctx!.beginPath();
+          ctx!.moveTo(prevX, prevY + 20 * (1 - t));
+          ctx!.lineTo(s.x, s.y);
+          ctx!.stroke();
+
+          // White-hot rocket head
+          ctx!.globalAlpha = 1;
+          ctx!.fillStyle = '#fff9de';
+          ctx!.fillRect(s.x - 2.4, s.y - 2.4, 4.8, 4.8);
+
+          // Drop tiny sparkling trail ember behind rocket
+          if (tapSparks.length < 220 && Math.random() < 0.75) {
+            tapSparks.push({
+              x: s.x,
+              y: s.y,
+              px: s.x,
+              py: s.y,
+              vx: (Math.random() - 0.5) * 38,
+              vy: 45 + Math.random() * 65,
+              age: 0,
+              life: 0.24 + Math.random() * 0.14,
+              size: 1.7,
+              color: 'rgb(255,222,148)',
+            });
+          }
+
+          if (t >= 1) {
+            explodeSkyShot(s);
+          } else {
+            skyShots[sw++] = s;
+          }
+        }
+        skyShots.length = sw;
+
+        // Pre-baked blast flash glow at explosion point
+        let bw = 0;
+        for (let i = 0; i < blastFlashes.length; i++) {
+          const fl = blastFlashes[i];
+          fl.age += dt;
+          if (fl.age >= fl.life) continue;
+          const lf = 1 - fl.age / fl.life;
+          const r = fl.radius * (0.45 + (1 - lf) * 0.85);
+          ctx!.globalAlpha = lf * lf;
+          ctx!.drawImage(flashSprite, fl.x - r, fl.y - r, r * 2, r * 2);
+          blastFlashes[bw++] = fl;
+        }
+        blastFlashes.length = bw;
+
+        // Exploding radial streaks with snappy drag & gentle gravity
+        let tw = 0;
+        for (let i = 0; i < tapSparks.length; i++) {
+          const sp = tapSparks[i];
+          sp.age += dt;
+          if (sp.age >= sp.life) continue;
+          sp.px = sp.x;
+          sp.py = sp.y;
+          const damp = Math.exp(-2.15 * dt);
+          sp.vx *= damp;
+          sp.vy = sp.vy * damp + 125 * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+
+          const lf = 1 - sp.age / sp.life;
+          const alpha = Math.pow(lf, 1.15);
+          ctx!.globalAlpha = alpha * 0.88;
+          ctx!.strokeStyle = sp.color;
+          ctx!.lineWidth = sp.size;
+          ctx!.lineCap = 'round';
+          ctx!.beginPath();
+          ctx!.moveTo(sp.px, sp.py);
+          ctx!.lineTo(sp.x, sp.y);
+          ctx!.stroke();
+
+          if (lf > 0.35) {
+            ctx!.globalAlpha = alpha;
+            ctx!.fillStyle = '#fffbe6';
+            const hs = sp.size * 0.9;
+            ctx!.fillRect(sp.x - hs * 0.5, sp.y - hs * 0.5, hs, hs);
+          }
+
+          tapSparks[tw++] = sp;
+        }
+        tapSparks.length = tw;
+
+        ctx!.restore();
+      }
+
       rafId = requestAnimationFrame(tick);
+    }
+
+    function syncVideoPlayback() {
+      const vid = videoRef.current;
+      if (!vid) return;
+      if (inView && pageVisible && loadVideo) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
     }
 
     function onVisibilityChange() {
       pageVisible = !document.hidden;
+      syncVideoPlayback();
       schedule();
     }
 
     const observer = new IntersectionObserver(
       entries => {
         inView = entries[0]?.isIntersecting ?? false;
-        const vid = videoRef.current;
-        if (vid) {
-          if (inView && pageVisible) {
-            vid.play().catch(() => {});
-          } else {
-            vid.pause();
-          }
-        }
+        syncVideoPlayback();
         schedule();
       },
-      { threshold: 0.05 },
+      { rootMargin: '80px 0px', threshold: 0.01 },
     );
     observer.observe(stage);
     document.addEventListener('visibilitychange', onVisibilityChange);
@@ -418,7 +731,7 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [startPlay]);
+  }, [startPlay, loadVideo]);
 
   function handleStarTap(variant: 'long' | 'short', e: React.MouseEvent | React.PointerEvent) {
     e.stopPropagation();
@@ -434,6 +747,7 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
   }
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    ensureHeroPlay();
     startXRef.current = e.clientX;
     startYRef.current = e.clientY;
     movedRef.current = false;
@@ -454,14 +768,29 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
     const wasTap = !movedRef.current;
     startXRef.current = null;
     startYRef.current = null;
-    void e;
 
-    if (wasTap) {
+    if (!wasTap) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const yFrac = (e.clientY - rect.top) / (rect.height || 1);
+
+    if (yFrac <= 0.3) {
+      // Top 30% area: launch fast sky shot and blast right at the tap point
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const cRect = canvas.getBoundingClientRect();
+        const tx = ((e.clientX - cRect.left) / (cRect.width || 1)) * W;
+        const ty = ((e.clientY - cRect.top) / (cRect.height || 1)) * H;
+        skyShotRef.current?.(tx, ty);
+      }
+    } else if (yFrac >= 0.8) {
+      // Bottom 20% area: release sparks from the bonfire
       playSparkPop();
       burstRef.current?.(FIRE_X, FIRE_Y, 52);
-      stageRef.current?.classList.remove('fire-flare');
-      void stageRef.current?.offsetWidth;
-      stageRef.current?.classList.add('fire-flare');
+      stage.classList.remove('fire-flare');
+      void stage.offsetWidth;
+      stage.classList.add('fire-flare');
     }
   }
 
@@ -480,18 +809,31 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      {/* Full-bleed looping bonfire celebration video (only decodes once intro finishes) */}
-      <video
-        ref={videoRef}
-        src="/videos/hero-bg.mp4"
-        poster="/images/hero-bonfire-bg.jpg"
-        className="hp-bg-video"
-        autoPlay={startPlay}
-        loop
-        muted
-        playsInline
-        preload={startPlay ? 'auto' : 'metadata'}
-      />
+      {/* Scroll-driven parallax & subtle scale wrapper for Hero background video */}
+      <div className="hero-background">
+        <video
+          key={loadVideo ? 'hero-active' : 'hero-idle'}
+          ref={videoRef}
+          className="hp-bg-video"
+          src={loadVideo ? assetUrl('videos/hero-bg.mp4') : undefined}
+          poster={assetUrl('images/hero-poster.webp')}
+          autoPlay={startPlay && loadVideo}
+          loop
+          muted
+          playsInline
+          disableRemotePlayback
+          preload={loadVideo ? 'auto' : 'none'}
+          onCanPlay={ensureHeroPlay}
+          onLoadedData={ensureHeroPlay}
+          onStalled={ensureHeroPlay}
+          onWaiting={ensureHeroPlay}
+          onEnded={e => {
+            const vid = e.currentTarget;
+            vid.currentTime = 0;
+            vid.play().catch(() => {});
+          }}
+        />
+      </div>
 
       {/* Animated pulsing moonlight glow & soft rotating rays anchored to the moon */}
       <div className="hp-moon-wrap" aria-hidden="true">
@@ -506,6 +848,20 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
       {/* Live shining dot stars, gentle flame glow & tap-to-burst sparks canvas */}
       <canvas ref={canvasRef} width={W} height={H} className="hp-fx-canvas" />
 
+      {/* Festive golden Happy / New Year / 2027 headline centered cleanly in the dark sky pocket */}
+      <div className="hp-sky-title" aria-label="Happy New Year 2027">
+        <span className="hp-sky-happy">Happy</span>
+        <span className="hp-sky-newyear">New Year</span>
+        <div className="hp-sky-divider" aria-hidden="true">
+          <span />
+          <svg viewBox="0 0 16 16" width="10" height="10">
+            <path d="M8,1 L10,6 L15,8 L10,10 L8,15 L6,10 L1,8 L6,6 Z" fill="#ffe89c" />
+          </svg>
+          <span className="right" />
+        </div>
+        <span className="hp-sky-year">2027</span>
+      </div>
+
       {/* Two hanging golden stars (top-left: 1 long, 1 shorter) with tap-to-shine + chime sound */}
       <div className="hp-hanging-stars">
         <button
@@ -519,7 +875,11 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
           <span className="hp-hang-cord" aria-hidden="true" />
           <span key={`l-${shineLongKey}`} className={`hp-star-body ${shineLongKey > 0 ? 'is-shining' : ''}`}>
             <span className="hp-star-aura" aria-hidden="true" />
-            <img src="/images/hero-hanging-star.png" alt="" className="hp-star-img" draggable={false} />
+            <picture>
+              <source srcSet={assetUrl('images/hero-hanging-star.avif')} type="image/avif" />
+              <source srcSet={assetUrl('images/hero-hanging-star.webp')} type="image/webp" />
+              <img src={assetUrl('images/hero-hanging-star.png')} alt="" width="514" height="607" className="hp-star-img" decoding="async" draggable={false} />
+            </picture>
             <svg viewBox="0 0 60 60" className="hp-star-flare" aria-hidden="true">
               <path
                 d="M30,1 L33,25 L52,8 L35,27 L59,30 L35,33 L52,52 L33,35 L30,59 L27,35 L8,52 L25,33 L1,30 L25,27 L8,8 L27,25 Z"
@@ -540,7 +900,11 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
           <span className="hp-hang-cord" aria-hidden="true" />
           <span key={`s-${shineShortKey}`} className={`hp-star-body ${shineShortKey > 0 ? 'is-shining' : ''}`}>
             <span className="hp-star-aura" aria-hidden="true" />
-            <img src="/images/hero-hanging-star.png" alt="" className="hp-star-img" draggable={false} />
+            <picture>
+              <source srcSet={assetUrl('images/hero-hanging-star.avif')} type="image/avif" />
+              <source srcSet={assetUrl('images/hero-hanging-star.webp')} type="image/webp" />
+              <img src={assetUrl('images/hero-hanging-star.png')} alt="" width="514" height="607" className="hp-star-img" decoding="async" draggable={false} />
+            </picture>
             <svg viewBox="0 0 60 60" className="hp-star-flare" aria-hidden="true">
               <path
                 d="M30,1 L33,25 L52,8 L35,27 L59,30 L35,33 L52,52 L33,35 L30,59 L27,35 L8,52 L25,33 L1,30 L25,27 L8,8 L27,25 Z"
@@ -549,32 +913,6 @@ export default function ChristmasPage({ startPlay = true }: { startPlay?: boolea
             </svg>
           </span>
         </button>
-      </div>
-
-      {/* Royal New Year 2027 wish + From + Rachnakar & Patrika logos in the open moonlit sky */}
-      <div className="hp-sky-wish">
-        <h1 className="hp-sky-title">Happy New Year</h1>
-        <div className="hp-sky-year">2027</div>
-        <div className="hp-sky-from">
-          <span className="hp-sf-line" aria-hidden="true" />
-          <span className="hp-sf-text">FROM</span>
-          <span className="hp-sf-line right" aria-hidden="true" />
-        </div>
-        <div className="hp-sky-logos">
-          <img
-            src="/images/hero/logo-rachnakar-light.png"
-            alt="Rachnakar Designs"
-            className="hp-sky-logo-rachnakar"
-            draggable={false}
-          />
-          <span className="hp-sky-v-line" aria-hidden="true" />
-          <img
-            src="/images/hero/logo-patrika.png"
-            alt="Patrika Studio"
-            className="hp-sky-logo-patrika"
-            draggable={false}
-          />
-        </div>
       </div>
 
       {/* Subtle bottom lip + scroll-driven frosted blur & merge veil */}
