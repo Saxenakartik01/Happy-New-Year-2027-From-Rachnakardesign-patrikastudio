@@ -162,6 +162,36 @@ function sampleLUT(lut: CurveLUT, u: number) {
   };
 }
 
+let finaleAudioCtx: AudioContext | null = null;
+function playFinaleStarChime(variant: 'long' | 'short') {
+  if (typeof window === 'undefined') return;
+  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return;
+  if (!finaleAudioCtx) finaleAudioCtx = new Ctx();
+  if (finaleAudioCtx.state === 'suspended') {
+    finaleAudioCtx.resume().catch(() => {});
+  }
+  const ctx = finaleAudioCtx;
+  const now = ctx.currentTime;
+  const notes = variant === 'long' ? [1046.5, 1318.5, 1568.0, 2093.0] : [1318.5, 1568.0, 1975.5, 2637.0];
+  notes.forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx === 0 ? 'sine' : 'triangle';
+    const t0 = now + idx * 0.035;
+    osc.frequency.setValueAtTime(freq, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.008, t0 + 0.9);
+    const peak = (0.14 / (idx + 1)) * 0.85;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(peak, t0 + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15 - idx * 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 1.25);
+  });
+}
+
 export default function FinalePage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -177,8 +207,20 @@ export default function FinalePage() {
   const wheelFrontRef = useRef<SVGGElement | null>(null);
   const puffRefs = useRef<Array<SVGCircleElement | null>>([]);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [shineLongKey, setShineLongKey] = useState(0);
+  const [shineShortKey, setShineShortKey] = useState(0);
   const openRef = useRef(false);
   openRef.current = openIdx !== null;
+
+  function handleStarTap(variant: 'long' | 'short', e: React.MouseEvent) {
+    e.stopPropagation();
+    playFinaleStarChime(variant);
+    if (variant === 'long') {
+      setShineLongKey(k => k + 1);
+    } else {
+      setShineShortKey(k => k + 1);
+    }
+  }
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -347,6 +389,55 @@ export default function FinalePage() {
     >
       {/* Gentle falling snow across the Last page (lighter particle count for smooth 60fps mobile) */}
       <Snow count={44} speed={0.85} size={1} className="journey-snow-layer" />
+
+      {/* Matching hanging golden 3D stars on the top-right side (same as Hero page) */}
+      <div className="hp-hanging-stars hp-hanging-stars--right">
+        <button
+          type="button"
+          className="hp-hang-star hp-hang-long hp-hang-right-long"
+          aria-label="Tap hanging golden star to shine"
+          onClick={e => handleStarTap('long', e)}
+        >
+          <span className="hp-hang-cord" aria-hidden="true" />
+          <span key={`fl-${shineLongKey}`} className={`hp-star-body ${shineLongKey > 0 ? 'is-shining' : ''}`}>
+            <span className="hp-star-aura" aria-hidden="true" />
+            <picture>
+              <source srcSet={assetUrl('images/hero-hanging-star.avif')} type="image/avif" />
+              <source srcSet={assetUrl('images/hero-hanging-star.webp')} type="image/webp" />
+              <img src={assetUrl('images/hero-hanging-star.png')} alt="" width="514" height="607" className="hp-star-img" loading="lazy" decoding="async" draggable={false} />
+            </picture>
+            <svg viewBox="0 0 60 60" className="hp-star-flare" aria-hidden="true">
+              <path
+                d="M30,1 L33,25 L52,8 L35,27 L59,30 L35,33 L52,52 L33,35 L30,59 L27,35 L8,52 L25,33 L1,30 L25,27 L8,8 L27,25 Z"
+                fill="#fff6cc"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="hp-hang-star hp-hang-short hp-hang-right-short"
+          aria-label="Tap shorter hanging golden star to shine"
+          onClick={e => handleStarTap('short', e)}
+        >
+          <span className="hp-hang-cord" aria-hidden="true" />
+          <span key={`fs-${shineShortKey}`} className={`hp-star-body ${shineShortKey > 0 ? 'is-shining' : ''}`}>
+            <span className="hp-star-aura" aria-hidden="true" />
+            <picture>
+              <source srcSet={assetUrl('images/hero-hanging-star.avif')} type="image/avif" />
+              <source srcSet={assetUrl('images/hero-hanging-star.webp')} type="image/webp" />
+              <img src={assetUrl('images/hero-hanging-star.png')} alt="" width="514" height="607" className="hp-star-img" loading="lazy" decoding="async" draggable={false} />
+            </picture>
+            <svg viewBox="0 0 60 60" className="hp-star-flare" aria-hidden="true">
+              <path
+                d="M30,1 L33,25 L52,8 L35,27 L59,30 L35,33 L52,52 L33,35 L30,59 L27,35 L8,52 L25,33 L1,30 L25,27 L8,8 L27,25 Z"
+                fill="#fff6cc"
+              />
+            </svg>
+          </span>
+        </button>
+      </div>
 
       {/* Top-left original brand logos (AVIF -> WebP -> PNG fallback) */}
       <div className="journey-top-logos">
@@ -633,9 +724,14 @@ export default function FinalePage() {
 
       {/* Frosted mirror white-haze credit patch at the very bottom */}
       <div className="journey-credit-wrap">
-        <span className="journey-credit-pill">
-          <span className="journey-credit-text">Designed By Patrika studio</span>
-        </span>
+        <a
+          href="https://patrikastudio.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="journey-credit-pill"
+        >
+          <span className="journey-credit-text">Designed by PatrikaStudio</span>
+        </a>
       </div>
 
       {/* Lightbox modal when tapping any moving filmstrip frame */}

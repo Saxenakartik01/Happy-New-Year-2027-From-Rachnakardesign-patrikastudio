@@ -49,6 +49,22 @@
   animation: jFadeUp 0.7s 0.08s ease-out forwards;
 }
 
+/* Mirrored top-right hanging golden stars reusing Hero star styles */
+.hp-hanging-stars--right {
+  inset: 0 0 auto auto;
+  z-index: 6;
+}
+
+.hp-hang-right-long {
+  left: auto;
+  right: 4%;
+}
+
+.hp-hang-right-short {
+  left: auto;
+  right: 24%;
+}
+
 .journey-top-logos picture,
 .journey-lb-card picture {
   display: contents;
@@ -161,7 +177,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 9.2%;
+  bottom: 7.4%;
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -234,14 +250,17 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: max(2.8%, env(safe-area-inset-bottom));
-  z-index: 5;
+  bottom: max(1.4%, env(safe-area-inset-bottom));
+  z-index: 7;
   display: flex;
   justify-content: center;
   pointer-events: none;
 }
 
 .journey-credit-pill {
+  pointer-events: auto;
+  text-decoration: none;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
