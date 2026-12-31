@@ -49,33 +49,59 @@
   animation: jFadeUp 0.7s 0.08s ease-out forwards;
 }
 
-/* Mirrored top-right hanging golden stars reusing Hero star styles (hidden until last page is fully open) */
-.hp-hanging-stars--right {
-  inset: 0 0 auto auto;
+/* Hanging 3D Golden-Grid Photo Earth ornament in the top-right corner (replaces hanging stars) */
+.hanging-earth-wrap {
+  position: absolute;
+  top: 0;
+  right: 5%;
   z-index: 6;
+  pointer-events: none;
   opacity: 0;
   transform: translate3d(0, -18px, 0);
-  pointer-events: none;
   transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.journey-stage.stars-visible .hp-hanging-stars--right {
+.journey-stage.stars-visible .hanging-earth-wrap {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
 
-.journey-stage:not(.stars-visible) .hp-hanging-stars--right .hp-hang-star {
+.hanging-earth-pendulum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  will-change: transform;
+  animation: hpStarSwayLong 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.hanging-earth-cord {
+  height: 11cqw;
+}
+
+.hanging-earth-cap {
+  width: 14px;
+  height: 6px;
+  margin-top: -1px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #7d5312 0%, #ffe99c 45%, #c98e27 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  position: relative;
+  z-index: 2;
+}
+
+.hanging-earth-body {
+  margin-top: -2px;
+  pointer-events: auto;
+}
+
+.journey-stage:not(.stars-visible) .hanging-earth-body {
   pointer-events: none;
 }
 
-.hp-hang-right-long {
-  left: auto;
-  right: 4%;
-}
-
-.hp-hang-right-short {
-  left: auto;
-  right: 24%;
+.hanging-earth-body .photo-sphere-wrap {
+  width: clamp(82px, 23.5cqw, 126px);
+  aspect-ratio: 1;
 }
 
 .journey-top-logos picture,
@@ -184,6 +210,46 @@
 .journey-svg-frame:hover .journey-gate-tint,
 .journey-svg-frame:focus-visible .journey-gate-tint {
   opacity: 0;
+}
+
+.photo-sphere-wrap {
+  position: relative;
+  width: min(76cqw, 340px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+
+.photo-sphere-halo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(244, 198, 92, 0.24) 0%,
+    rgba(136, 76, 152, 0.14) 44%,
+    rgba(8, 18, 40, 0) 72%
+  );
+}
+
+.photo-sphere-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(242, 196, 98, 0.22);
+}
+
+.photo-sphere-canvas:active {
+  cursor: grabbing;
 }
 
 /* Warm closing New Year 2027 wish cleanly positioned below the curved filmstrip roll */
@@ -303,68 +369,276 @@
   color: transparent;
 }
 
-/* Lightbox popup when tapping any frame (no heavy backdrop-filter stall on mobile GPUs) */
-.journey-lightbox {
+/* Instagram-story style memory viewer card */
+.story-overlay {
   position: absolute;
   inset: 0;
-  z-index: 20;
-  background: rgba(5, 10, 22, 0.9);
+  z-index: 30;
+  background: rgba(6, 6, 10, 0.94);
   display: grid;
   place-items: center;
-  padding: 8cqw;
+  padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
   animation: jFadeIn 180ms ease-out;
 }
 
-.journey-lb-card {
+.story-card {
   position: relative;
   width: 100%;
-  max-width: 380px;
-  border-radius: 14px;
-  border: 1px solid rgba(236, 202, 122, 0.6);
-  background: linear-gradient(180deg, #122443 0%, #0a162c 100%);
-  padding: 12px 12px 18px;
-  text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  height: 100%;
+  max-height: 92svh;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0d0d12;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+  animation: storyPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.journey-lb-card img {
+.story-media {
+  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 8px;
+  height: 100%;
+}
+
+.story-media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+.story-scrim-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 24%;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0) 100%);
+  z-index: 2;
+}
+
+.story-scrim-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 58%, rgba(0, 0, 0, 0) 100%);
+  z-index: 2;
+}
+
+.story-nav-zone {
+  position: absolute;
+  top: 14%;
+  bottom: 18%;
+  width: 40%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  z-index: 3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-nav-prev { left: 0; }
+.story-nav-next { right: 0; }
+
+.story-progress {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.story-progress-seg {
+  flex: 1;
+  height: 2.8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+
+.story-progress-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.story-progress-fill.is-done,
+.story-progress-fill.is-active {
+  width: 100%;
+}
+
+.story-header {
+  position: absolute;
+  top: 24px;
+  left: 14px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.story-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.story-avatar-ring {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #feda75 0%, #fa7e1e 32%, #d62976 68%, #962fbf 100%);
+  display: grid;
+  place-items: center;
+}
+
+.story-avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #141225;
+  border: 1.5px solid #0d0d12;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+}
+
+.story-avatar-inner picture {
+  display: contents;
+}
+
+.story-avatar-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 
-.journey-lb-card h3 {
-  margin: 14px 0 6px;
-  font-family: "Baskervville", Georgia, serif;
-  font-size: 20px;
-  color: #f3d78a;
+.story-author-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
 }
 
-.journey-lb-card p {
+.story-author-name {
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.story-author-date {
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.story-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-footer {
+  position: absolute;
+  left: 16px;
+  right: 14px;
+  bottom: 18px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.story-caption {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+
+.story-caption h3 {
   margin: 0;
   font-family: "Montserrat", system-ui, sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
-  color: rgba(244, 238, 224, 0.9);
+  font-size: clamp(20px, 6.2cqw, 28px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
-.journey-lb-close {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(236, 202, 122, 0.7);
-  background: #0d1c36;
-  color: #fff2c4;
-  font-size: 20px;
-  line-height: 1;
+.story-caption p {
+  margin: 6px 0 0;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(12.5px, 3.6cqw, 15px);
+  font-weight: 500;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+}
+
+.story-like-btn {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border: 0;
+  background: transparent;
+  padding: 0;
   display: grid;
   place-items: center;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-like-btn.is-liked {
+  animation: likePop 260ms cubic-bezier(0.22, 1.5, 0.36, 1);
+}
+
+@keyframes storyPop {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes likePop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
 }
 
 @keyframes jFadeUp {

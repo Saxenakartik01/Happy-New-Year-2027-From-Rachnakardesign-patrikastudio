@@ -170,25 +170,6 @@ function playSkyShotBoom() {
   osc.stop(now + 0.28);
 }
 
-/** Soft warm sparkle pop when releasing sparks from the bonfire */
-function playSparkPop() {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(540, now);
-  osc.frequency.exponentialRampToValueAtTime(1420, now + 0.18);
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.26);
-}
-
 export default function ChristmasPage({
   loadVideo = true,
   startPlay = true,
@@ -807,13 +788,6 @@ export default function ChristmasPage({
         const ty = ((e.clientY - cRect.top) / (cRect.height || 1)) * H;
         skyShotRef.current?.(tx, ty);
       }
-    } else if (yFrac >= 0.8) {
-      // Bottom 20% area: release sparks from the bonfire
-      playSparkPop();
-      burstRef.current?.(FIRE_X, FIRE_Y, 52);
-      stage.classList.remove('fire-flare');
-      void stage.offsetWidth;
-      stage.classList.add('fire-flare');
     }
   }
 
@@ -921,6 +895,14 @@ export default function ChristmasPage({
             </svg>
           </span>
         </button>
+      </div>
+
+      {/* Scroll down pill hint at bottom center (hides automatically when scrolling starts) */}
+      <div className="hp-scroll-hint" aria-hidden="true">
+        <span>Scroll Down</span>
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 6l4 4 4-4" />
+        </svg>
       </div>
 
       {/* Subtle bottom lip + scroll-driven frosted blur & merge veil */}

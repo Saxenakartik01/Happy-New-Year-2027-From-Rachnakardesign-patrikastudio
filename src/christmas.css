@@ -50,6 +50,48 @@
   animation: hpFireBurst 560ms ease-out, hpFireFlicker 1.4s 560ms ease-in-out infinite alternate;
 }
 
+/* Bottom frosted glass Scroll Down patch (hides as soon as user starts scrolling) */
+.hp-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(8, 18, 40, 0.56);
+  border: 1px solid rgba(255, 224, 144, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+  color: #fff2c6;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(11px, 3cqw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.hp-scroll-hint svg {
+  animation: hpScrollBounce 1.6s ease-in-out infinite;
+}
+
+.pages[data-scrolling="true"] .hp-scroll-hint {
+  opacity: 0;
+  transform: translate3d(-50%, 8px, 0);
+}
+
+@keyframes hpScrollBounce {
+  0%, 100% { transform: translateY(-1px); }
+  50% { transform: translateY(2.5px); }
+}
+
 .hp-bottom-blend {
   position: absolute;
   bottom: 0;
