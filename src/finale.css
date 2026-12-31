@@ -108,7 +108,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 28%;
+  top: 33%;
   width: 100%;
   aspect-ratio: 600 / 420;
   z-index: 5;
@@ -150,7 +150,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 10.5%;
+  bottom: 9.2%;
   z-index: 4;
   display: flex;
   flex-direction: column;
