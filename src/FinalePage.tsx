@@ -270,7 +270,11 @@ function sampleLUT(lut: CurveLUT, u: number) {
   };
 }
 
-export default function FinalePage() {
+export default function FinalePage({
+  onStoryOpenChange,
+}: {
+  onStoryOpenChange?: (open: boolean) => void;
+} = {}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const ribbonRef = useRef<SVGPathElement>(null);
@@ -302,6 +306,10 @@ export default function FinalePage() {
     setLiked(prev => ({ ...prev, [idx]: !prev[idx] }));
     setLikePopKey(k => k + 1);
   }
+
+  useEffect(() => {
+    onStoryOpenChange?.(openIdx !== null);
+  }, [openIdx, onStoryOpenChange]);
 
   useEffect(() => {
     if (openIdx === null) return;
@@ -763,12 +771,12 @@ export default function FinalePage() {
       {/* Frosted mirror white-haze credit patch at the very bottom */}
       <div className="journey-credit-wrap">
         <a
-          href="https://patrikastudio.com/"
+          href="https://www.rachnakardesigns.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="journey-credit-pill"
         >
-          <span className="journey-credit-text">Designed by PatrikaStudio</span>
+          <span className="journey-credit-text">Designed By RachnakarDesigns</span>
         </a>
       </div>
 
