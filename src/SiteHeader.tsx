@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Lettering } from './Artwork';
 
-export const sections = ['christmas'] as const;
+export const sections = ['christmas', 'finale'] as const;
 export type Section = typeof sections[number];
 export type Navigate = (destination: Section | 'home' | 'brands') => void;
 
@@ -12,6 +12,8 @@ const titles = {
   'create-a-wish': 'Create a Wish',
   christmas: 'Happy New Year',
   'welcome-2027': 'Welcome 2027',
+  finale: 'Welcoming 2027',
+  'gala-2027': 'From 2026 to 2027',
   brands: 'Our Brands',
 };
 
@@ -33,6 +35,14 @@ const mastheads = {
     widths: [205, 145, 141, 128], cross: [471.5, 60],
   },
   'welcome-2027': {
+    height: 125, size: 45, first: 52, second: 92, left: 273, right: 661,
+    widths: [205, 145, 141, 128], cross: [471.5, 60],
+  },
+  finale: {
+    height: 125, size: 45, first: 52, second: 92, left: 273, right: 661,
+    widths: [205, 145, 141, 128], cross: [471.5, 60],
+  },
+  'gala-2027': {
     height: 125, size: 45, first: 52, second: 92, left: 273, right: 661,
     widths: [205, 145, 141, 128], cross: [471.5, 60],
   },

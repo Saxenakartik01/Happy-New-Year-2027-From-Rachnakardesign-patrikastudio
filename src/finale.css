@@ -1,0 +1,338 @@
+.journey-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background:
+    radial-gradient(ellipse 72% 30% at 50% 48%, rgba(255, 198, 92, 0.06) 0%, transparent 72%),
+    #081228;
+  color: #f4e6c6;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* Subtle top merge veil softening the handoff into Last page */
+.journey-stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    #081228 0%,
+    rgba(8, 18, 40, 0.55) 48%,
+    rgba(8, 18, 40, 0) 100%
+  );
+  opacity: calc(1 - var(--hp-p, 1) * 0.65);
+}
+
+/* Top-left original brand logos aligned to 6cqw left margin */
+.journey-top-logos {
+  position: absolute;
+  top: 5cqw;
+  left: 6cqw;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.6cqw;
+  opacity: 0;
+}
+
+.journey-stage.play .journey-top-logos {
+  animation: jFadeUp 0.7s 0.08s ease-out forwards;
+}
+
+.j-logo-rachnakar {
+  height: clamp(28px, 8.8cqw, 46px);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: brightness(0) invert(0.96);
+}
+
+.j-logo-vline {
+  width: 1.5px;
+  height: 11.4cqw;
+  background: rgba(240, 199, 102, 0.65);
+}
+
+.j-logo-patrika {
+  height: clamp(42px, 13.2cqw, 68px);
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* Opening editorial quote left-aligned to exact same 6cqw margin */
+.journey-header {
+  position: relative;
+  z-index: 4;
+  text-align: left;
+  padding: 31cqw 6cqw 0;
+  color: #f6ebd0;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(20px, 6.8cqw, 34px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.58);
+  opacity: 0;
+}
+
+.journey-stage.play .journey-header {
+  animation: jFadeUp 0.85s 0.2s ease-out forwards;
+}
+
+.journey-header p {
+  margin: 0;
+}
+
+/* Gentle falling snow canvas layer over the Last page */
+.journey-snow-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Precision unified SVG curved 35mm cinema filmstrip roll */
+.journey-curve-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28%;
+  width: 100%;
+  aspect-ratio: 600 / 420;
+  z-index: 5;
+  overflow: visible;
+}
+
+.journey-curve-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.journey-svg-frame {
+  cursor: pointer;
+  outline: none;
+}
+
+.journey-gate-tint {
+  transition: opacity 180ms ease;
+}
+
+.journey-gate-border {
+  transition: stroke 180ms ease, stroke-width 180ms ease;
+}
+
+.journey-svg-frame:hover .journey-gate-border,
+.journey-svg-frame:focus-visible .journey-gate-border {
+  stroke: #ffe599;
+  stroke-width: 2.6;
+}
+
+.journey-svg-frame:hover .journey-gate-tint,
+.journey-svg-frame:focus-visible .journey-gate-tint {
+  opacity: 0;
+}
+
+/* Warm closing New Year 2027 wish cleanly positioned below the curved filmstrip roll */
+.journey-closing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10.5%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-inline: 8cqw;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.journey-stage.play .journey-closing {
+  animation: jFadeUp 0.85s 0.35s ease-out forwards;
+}
+
+.journey-closing-lead {
+  margin: 0;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(12px, 3.5cqw, 17px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: rgba(246, 236, 212, 0.88);
+}
+
+.journey-closing-title {
+  margin: 1.5cqw 0 0;
+  font-family: "Baskervville", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(22px, 7.2cqw, 36px);
+  line-height: 1.15;
+  background: linear-gradient(115deg, #d89b28 0%, #fff4bd 28%, #f4be48 56%, #fff8d6 78%, #d49422 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.65));
+}
+
+.journey-closing-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;
+  width: 48cqw;
+  margin-top: 3cqw;
+}
+
+.journey-closing-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 201, 108, 0.72));
+}
+
+.journey-closing-divider span.right {
+  background: linear-gradient(90deg, rgba(240, 201, 108, 0.72), transparent);
+}
+
+.journey-closing-body {
+  margin: 3cqw 0 0;
+  max-width: 88%;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(12px, 3.45cqw, 16px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: rgba(246, 240, 224, 0.9);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* Transparent mirror white-haze glass patch with golden credit text */
+.journey-credit-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.8%;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.journey-credit-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.09) 55%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 18px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.journey-credit-text {
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(10.5px, 2.95cqw, 13.5px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  background: linear-gradient(110deg, #d89b28 0%, #fff2ba 42%, #f0bb46 72%, #ffe699 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Lightbox popup when tapping any frame */
+.journey-lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(5, 10, 22, 0.84);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 8cqw;
+  animation: jFadeIn 220ms ease-out;
+}
+
+.journey-lb-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  border-radius: 14px;
+  border: 1px solid rgba(236, 202, 122, 0.6);
+  background: linear-gradient(180deg, #122443 0%, #0a162c 100%);
+  padding: 12px 12px 18px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+
+.journey-lb-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.journey-lb-card h3 {
+  margin: 14px 0 6px;
+  font-family: "Baskervville", Georgia, serif;
+  font-size: 20px;
+  color: #f3d78a;
+}
+
+.journey-lb-card p {
+  margin: 0;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(244, 238, 224, 0.9);
+}
+
+.journey-lb-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 202, 122, 0.7);
+  background: #0d1c36;
+  color: #fff2c4;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+@keyframes jFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes jFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

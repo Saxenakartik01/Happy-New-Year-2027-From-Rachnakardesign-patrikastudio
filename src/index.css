@@ -4,6 +4,8 @@
 @import "./dialogs.css";
 @import "./christmas.css";
 @import "./welcome2027.css";
+@import "./finale.css";
+@import "./gala2027.css";
 
 @font-face {
   font-family: Baskervville;
@@ -62,18 +64,61 @@ button:focus-visible, a:focus-visible {
 
 .pages {
   container-type: inline-size;
-  grid-template-columns: 100%;
-  width: min(100%, 660px);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  width: 100%;
+  height: 100svh;
+  background: #081228;
+  will-change: scroll-position;
+}
+
+.pages::-webkit-scrollbar {
+  display: none;
+}
+
+.pages > .scene {
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  contain: layout style paint;
+}
+
+.pages > .scene--finale {
+  margin-top: -2px;
 }
 
 .scene {
   container-type: inline-size;
   width: 100%;
-  aspect-ratio: 941 / 1672;
+  height: 100%;
   min-width: 0;
   overflow: hidden;
   outline: none;
   isolation: isolate;
+}
+
+/* On desktop & laptop, render the exact same 9:16 mobile frame centered on screen */
+@media (min-width: 700px) {
+  :root {
+    background: radial-gradient(ellipse at center, #141022 0%, #05050a 100%);
+  }
+
+  .pages {
+    width: min(100vw, calc(100svh * 9 / 16));
+    height: 100svh;
+    max-height: 100svh;
+    border-radius: 16px;
+    box-shadow:
+      0 24px 80px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(240, 199, 102, 0.22);
+  }
 }
 
 /* One layout em is one point on a 941-wide artboard. Text is sized in
@@ -272,8 +317,11 @@ button:focus-visible, a:focus-visible {
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  background: #0a3c35;
+  background-image: url('/images/intro-bg.jpg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-color: #050a14;
   color: #e6ebf5;
   cursor: pointer;
   user-select: none;
@@ -286,92 +334,145 @@ button:focus-visible, a:focus-visible {
   outline-offset: -3px;
 }
 
-.pc-arch-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 82%;
-  object-fit: cover;
-  object-position: center top;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.fireworks-canvas.pc-fx {
-  position: absolute;
-  inset: 0;
+.fireworks-canvas {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 2;
-  mix-blend-mode: screen;
-  pointer-events: none;
 }
 
-.pc-water {
-  position: absolute;
-  left: -1%;
-  right: -1%;
-  bottom: -1%;
-  width: 102%;
-  height: 20.5%;
+.scratch-intro {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fbfaf6;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scratch-base-img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center top;
-  z-index: 3;
   pointer-events: none;
 }
 
-.pc-taj {
+.scratch-heart-box {
+  position: absolute;
+  left: 23.37%;
+  top: 56.62%;
+  width: 53.53%;
+  height: 27.11%;
+  display: grid;
+  place-items: center;
+}
+
+.scratch-secret {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12% 10% 18%;
+  pointer-events: none;
+  color: #8c2a1f;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.scratch-secret-small {
+  font-size: clamp(11px, 2.8cqw, 14px);
+  font-style: italic;
+  color: #8e6b47;
+  letter-spacing: 0.03em;
+}
+
+.scratch-secret-big {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(22px, 6.2cqw, 34px);
+  line-height: 1.05;
+  color: #a8281d;
+  margin-top: 2px;
+}
+
+.scratch-secret-year {
+  font-size: clamp(16px, 4.4cqw, 24px);
+  font-weight: 700;
+  color: #c78b2a;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.scratch-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 550ms ease, transform 550ms ease;
+}
+
+.scratch-canvas:active {
+  cursor: grabbing;
+}
+
+.scratch-canvas.is-cleared {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.scratch-hint {
   position: absolute;
   left: 50%;
-  bottom: 18.8%;
+  top: 52.5%;
   transform: translateX(-50%);
-  width: 72%;
-  height: auto;
-  z-index: 4;
   pointer-events: none;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  z-index: 3;
 }
 
-.pc-bush {
+.scratch-hint span {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #fffaf4;
+  background: rgba(168, 40, 29, 0.85);
+  box-shadow: 0 4px 12px rgba(130, 30, 20, 0.28);
+  animation: scratchHintPulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes scratchHintPulse {
+  from { opacity: 0.72; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(-3px); }
+}
+
+.scratch-bottom-text {
   position: absolute;
-  bottom: 18.2%;
-  height: auto;
-  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 3.8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.18;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(24px, 7.6cqw, 40px);
+  letter-spacing: 0.08em;
+  color: #6b241d;
   pointer-events: none;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
 }
-
-.pc-bush-left {
-  left: -9%;
-  width: 38%;
-}
-
-.pc-bush-right {
-  right: -9%;
-  width: 40%;
-}
-
-.pc-lamp {
-  position: absolute;
-  height: auto;
-  z-index: 6;
-  pointer-events: none;
-  filter: drop-shadow(0 0 8px rgba(255, 224, 120, 0.55));
-}
-
-.pc-lamp-1 { left: 2.2%;  bottom: 17.4%; width: 4.1%; }
-.pc-lamp-2 { left: 9.8%;  bottom: 18.0%; width: 3.1%; }
-.pc-lamp-3 { left: 19.2%; bottom: 18.6%; width: 2.5%; }
-.pc-lamp-4 { left: 29.0%; bottom: 19.0%; width: 1.9%; }
-.pc-lamp-5 { right: 29.0%; bottom: 19.0%; width: 1.9%; }
-.pc-lamp-6 { right: 19.2%; bottom: 18.6%; width: 2.5%; }
-.pc-lamp-7 { right: 9.8%;  bottom: 18.0%; width: 3.1%; }
-.pc-lamp-8 { right: 2.2%;  bottom: 17.4%; width: 4.1%; }
 
 .fireworks-skip-btn {
-  position: fixed;
+  position: absolute;
   top: 16px;
   right: 16px;
   z-index: 50;
@@ -406,9 +507,9 @@ button:focus-visible, a:focus-visible {
 }
 
 .fireworks-tap-overlay {
-  position: fixed;
+  position: absolute;
   inset-inline: 0;
-  bottom: 24px;
+  bottom: 28px;
   display: grid;
   justify-items: center;
   pointer-events: none;
@@ -458,4 +559,349 @@ button:focus-visible, a:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Royal Mughal intro lockup matching the target mockup */
+.mughal-intro-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 9.5%;
+  pointer-events: none;
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+.mughal-intro-ui.is-hiding {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.96);
+}
+
+.mughal-brand {
+  text-align: center;
+}
+
+.mughal-brand-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.mughal-logo-rachnakar {
+  height: clamp(22px, 6.6vw, 34px);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: brightness(0) invert(0.97) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
+}
+
+.mughal-logo-patrika {
+  height: clamp(34px, 10.5vw, 54px);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
+}
+
+.mughal-b-x { color: rgba(246, 244, 239, 0.78); font-family: Georgia, serif; font-size: clamp(14px, 4vw, 20px); font-weight: 300; }
+
+.mughal-presents {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 7px;
+}
+
+.mughal-p-line {
+  width: clamp(32px, 11vw, 56px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 199, 102, 0.75));
+}
+
+.mughal-p-line.right {
+  background: linear-gradient(90deg, rgba(240, 199, 102, 0.75), transparent);
+}
+
+.mughal-p-text {
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(8.5px, 2.3vw, 11px);
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  color: rgba(244, 238, 224, 0.86);
+  padding-left: 0.42em;
+}
+
+.mughal-eyebrow {
+  margin-top: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #f7f1e1;
+  font-family: "Baskervville", Georgia, serif;
+  font-size: clamp(13px, 3.8vw, 19px);
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+}
+
+.mughal-filigree {
+  width: clamp(170px, 54vw, 250px);
+  height: 16px;
+  margin-top: 6px;
+}
+
+/* Ornate double-bordered glowing gold 2026 -> 2027 flip frame */
+.year-flip-shell {
+  position: relative;
+  margin-top: 4.5%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(16, 18, 26, 0.88) 0%, rgba(7, 9, 16, 0.94) 100%);
+  border: 2px solid #e9be60;
+  box-shadow:
+    inset 0 0 0 3px rgba(9, 12, 20, 0.9),
+    inset 0 0 0 4.5px rgba(233, 190, 96, 0.55),
+    0 18px 46px rgba(0, 0, 0, 0.65),
+    0 0 32px rgba(245, 188, 82, 0.22);
+  pointer-events: none;
+}
+
+.year-frame-glow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58%;
+  height: 22px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(255, 224, 130, 0.95) 0%, rgba(245, 178, 60, 0.38) 45%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+.year-frame-glow.top { top: -11px; left: 28%; width: 42%; }
+.year-frame-glow.bottom { bottom: -11px; width: 48%; }
+
+.year-flip-tile {
+  position: relative;
+  width: clamp(58px, 16.5vw, 84px);
+  height: clamp(78px, 21.5vw, 108px);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1b1e26 0%, #0d0f15 52%, #13161f 100%);
+  border: 1.4px solid rgba(233, 190, 96, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 170, 0.45),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #f6d378;
+  font-family: "Baskervville", Georgia, "Times New Roman", serif;
+  font-size: clamp(44px, 12.8vw, 66px);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    0 2px 10px rgba(245, 185, 80, 0.4),
+    0 1px 0 rgba(100, 62, 12, 0.7);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.year-flip-tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 238, 178, 0.92), transparent);
+}
+
+.year-flap-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 224, 140, 0.12);
+  pointer-events: none;
+}
+
+/* Interactive braided golden pull rope + flared gold tassel */
+.year-pull-rope {
+  position: absolute;
+  top: 99%;
+  right: 6.5%;
+  width: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  transform-origin: top center;
+  will-change: transform;
+  z-index: 6;
+  animation: ropePendulum 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.year-pull-rope.is-pulling {
+  animation: none;
+  transform: rotate(0deg);
+}
+
+.year-pull-rope:active {
+  cursor: grabbing;
+}
+
+.year-rope-gold-svg {
+  display: block;
+  width: 54px;
+  height: auto;
+  transform-origin: top center;
+  transform: scaleY(var(--pull-scale, 1));
+  will-change: transform;
+  transition: transform 520ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 8px rgba(245, 198, 96, 0.25));
+  pointer-events: none;
+  animation: ropeInvitePull 3.2s ease-in-out infinite;
+}
+
+.year-pull-rope.is-pulling .year-rope-gold-svg {
+  transition: none;
+  animation: none;
+}
+
+@keyframes ropeInvitePull {
+  0%, 55%, 100% { transform: scaleY(1); }
+  70% { transform: scaleY(1.12); }
+  82% { transform: scaleY(1.03); }
+  90% { transform: scaleY(1.08); }
+}
+
+@keyframes ropePendulum {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50% { transform: rotate(4.5deg); }
+}
+
+.year-flip-roll {
+  display: block;
+}
+
+.year-flip-track {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  transform: translate3d(0, 0%, 0);
+  will-change: transform;
+}
+
+.year-flip-track span {
+  height: clamp(78px, 21.5vw, 108px);
+  display: grid;
+  place-items: center;
+}
+
+.mughal-intro-ui.is-flipping .year-flip-track,
+.mughal-intro-ui.is-hiding .year-flip-track {
+  animation: yearDigitRoll 1200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mughal-intro-ui.is-flipping .year-flip-roll,
+.mughal-intro-ui.is-hiding .year-flip-roll {
+  animation: yearTileGlow 1300ms ease-out forwards;
+}
+
+/* Ornate PULL TO BEGIN plaque + chevrons */
+.mughal-plaque-wrap {
+  margin-top: 8.5%;
+  margin-right: 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mughal-plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 11px 24px;
+  border-radius: 10px;
+  background: rgba(8, 13, 26, 0.72);
+  border: 1.4px solid #e6bd62;
+  box-shadow:
+    inset 0 0 0 3px rgba(8, 13, 26, 0.85),
+    inset 0 0 0 4px rgba(230, 189, 98, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  color: #f8f0dc;
+  font-family: "Baskervville", Georgia, serif;
+  font-size: clamp(12px, 3.5vw, 17px);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.mughal-chevrons {
+  width: 30px;
+  height: 24px;
+  margin-top: 10px;
+  filter: drop-shadow(0 2px 8px rgba(240, 199, 102, 0.5));
+  animation: chevronBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes chevronBounce {
+  0%, 100% { opacity: 0.6; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(6px); }
+}
+
+@keyframes yearDigitRoll {
+  0%   { transform: translate3d(0, 0%, 0); filter: blur(0px); }
+  35%  { filter: blur(1.2px); }
+  78%  { transform: translate3d(0, -52.5%, 0); filter: blur(0px); }
+  100% { transform: translate3d(0, -50%, 0); filter: blur(0px); }
+}
+
+@keyframes yearTileGlow {
+  0% { border-color: rgba(233, 190, 96, 0.72); box-shadow: inset 0 1px 0 rgba(255, 236, 170, 0.45), 0 6px 16px rgba(0, 0, 0, 0.5); }
+  65% { border-color: rgba(255, 230, 140, 1); box-shadow: inset 0 1px 0 rgba(255, 245, 200, 0.9), 0 0 36px rgba(245, 185, 85, 0.78); }
+  100% { border-color: rgba(245, 202, 104, 0.85); box-shadow: inset 0 1px 0 rgba(255, 240, 180, 0.65), 0 0 24px rgba(245, 185, 85, 0.48); }
+}
+
+.hero-swipe-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 140, 0.55);
+  background: rgba(8, 12, 26, 0.72);
+  color: #fff2c4;
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.hero-swipe-hint svg {
+  animation: heroSwipeArrow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes heroSwipeArrow {
+  from { transform: translateY(0); }
+  to { transform: translateY(4px); }
 }

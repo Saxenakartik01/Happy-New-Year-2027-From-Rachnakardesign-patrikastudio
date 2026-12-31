@@ -1,323 +1,585 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const FULL_MESSAGE = 'and best wishes for continued success to you and your family.';
+const W = 600;
+const H = 1068;
+const SKY_H = Math.round(H * 0.56);
+// Bonfire pit flame center matching hero-bonfire-bg.jpg
+const FIRE_X = W * 0.553;
+const FIRE_Y = H * 0.86;
 
-const TWINKLE_STARS: ReadonlyArray<{ x: number; y: number; s: number; d: number; t: number; gold?: boolean }> = [
-  { x: 18, y: 24, s: 3.5, d: 0.0, t: 2.6, gold: true },
-  { x: 82, y: 26, s: 3.0, d: 0.7, t: 3.1 },
-  { x: 26, y: 31, s: 2.2, d: 1.1, t: 2.4 },
-  { x: 74, y: 32, s: 2.6, d: 0.3, t: 2.9, gold: true },
-  { x: 14, y: 38, s: 2.8, d: 1.5, t: 3.2 },
-  { x: 86, y: 40, s: 3.2, d: 0.9, t: 2.7, gold: true },
-  { x: 22, y: 45, s: 2.2, d: 0.5, t: 2.8 },
-  { x: 78, y: 47, s: 2.5, d: 1.8, t: 3.0 },
-  { x: 30, y: 52, s: 3.0, d: 0.2, t: 2.5, gold: true },
-  { x: 70, y: 53, s: 2.4, d: 1.3, t: 3.3 },
-  { x: 46, y: 22, s: 2.5, d: 0.6, t: 2.7 },
-  { x: 56, y: 24, s: 3.0, d: 1.4, t: 2.9, gold: true },
-  { x: 16, y: 55, s: 2.4, d: 0.8, t: 3.1 },
-  { x: 84, y: 56, s: 2.8, d: 1.6, t: 2.6 },
-  { x: 39, y: 58, s: 2.2, d: 0.4, t: 2.8, gold: true },
-  { x: 61, y: 58, s: 2.4, d: 1.2, t: 3.0 },
+const FW_COLORS: ReadonlyArray<[number, number, number]> = [
+  [255, 222, 128], // champagne gold
+  [255, 168, 86],  // warm amber
+  [255, 128, 152], // rose burst
+  [148, 214, 255], // soft moonlight blue
+  [255, 240, 185], // warm ivory spark
 ];
+
+type FwParticle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  color: string;
+};
+
+type Ember = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  age: number;
+  life: number;
+  hue: number;
+  wobble: number;
+};
+
+type Star = {
+  x: number;
+  y: number;
+  r: number;
+  phase: number;
+  speed: number;
+  glint: boolean;
+  tint: string;
+};
+
+function createRng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let sharedAudioCtx: AudioContext | null = null;
+function getAudioCtx() {
+  if (typeof window === 'undefined') return null;
+  const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctx) return null;
+  if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+  if (sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
+/** Plays a crisp, shimmering bell chime when tapping a hanging golden star */
+function playStarChime(variant: 'long' | 'short') {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = variant === 'long' ? [1046.5, 1318.5, 1568.0, 2093.0] : [1318.5, 1568.0, 1975.5, 2637.0];
+
+  notes.forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx === 0 ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.008, now + idx * 0.035 + 0.9);
+
+    const peak = (0.14 / (idx + 1)) * 0.85;
+    const t0 = now + idx * 0.035;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(peak, t0 + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15 - idx * 0.12);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 1.25);
+  });
+}
+
+/** Soft warm sparkle pop when releasing sparks from the bonfire */
+function playSparkPop() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(540, now);
+  osc.frequency.exponentialRampToValueAtTime(1420, now + 0.18);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.26);
+}
 
 export default function ChristmasPage({ startPlay = true }: { startPlay?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const snowRef = useRef<HTMLCanvasElement>(null);
-  const typewriterRef = useRef<HTMLParagraphElement>(null);
-  const replayFnRef = useRef<() => void>(() => {});
-  const startPlayRef = useRef(startPlay);
-  startPlayRef.current = startPlay;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const burstRef = useRef<((cx?: number, cy?: number, count?: number) => void) | null>(null);
+  const startXRef = useRef<number | null>(null);
+  const startYRef = useRef<number | null>(null);
+  const movedRef = useRef(false);
+  const [shineLongKey, setShineLongKey] = useState(0);
+  const [shineShortKey, setShineShortKey] = useState(0);
 
   useEffect(() => {
     const stage = stageRef.current;
-    const canvas = snowRef.current;
-    const typewriterEl = typewriterRef.current;
-    if (!stage || !canvas || !typewriterEl) return;
+    const vid = videoRef.current;
+    if (stage && startPlay) stage.classList.add('play');
+    if (vid) {
+      if (startPlay) {
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+      }
+    }
+  }, [startPlay]);
 
-    const ctx = canvas.getContext('2d');
+  useEffect(() => {
+    if (!startPlay) return;
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let timers: number[] = [];
-    let hasPlayed = false;
+    // Pre-bake reusable soft flame puff sprite once (zero createRadialGradient in rAF!)
+    const flameSprite = document.createElement('canvas');
+    flameSprite.width = 64;
+    flameSprite.height = 96;
+    const fsCtx = flameSprite.getContext('2d')!;
+    const fGrad = fsCtx.createRadialGradient(32, 56, 2, 32, 48, 46);
+    fGrad.addColorStop(0, 'rgba(255, 248, 196, 0.48)');
+    fGrad.addColorStop(0.34, 'rgba(255, 174, 48, 0.28)');
+    fGrad.addColorStop(0.7, 'rgba(255, 86, 18, 0.1)');
+    fGrad.addColorStop(1, 'rgba(255, 60, 0, 0)');
+    fsCtx.fillStyle = fGrad;
+    fsCtx.fillRect(0, 0, 64, 96);
 
-    function clearTimers() {
-      timers.forEach(clearTimeout);
-      timers = [];
-    }
+    const rng = createRng(202702);
+    const stars: Star[] = Array.from({ length: 120 }, (_, i) => {
+      const glint = i < 18;
+      return {
+        x: rng() * W,
+        y: rng() * (H * 0.48),
+        r: glint ? 1.65 + rng() * 1.1 : 0.65 + rng() * 1.1,
+        phase: rng() * Math.PI * 2,
+        speed: 1.4 + rng() * 2.8,
+        glint,
+        tint:
+          rng() < 0.42
+            ? 'rgb(255, 236, 184)'
+            : rng() < 0.65
+              ? 'rgb(212, 228, 255)'
+              : 'rgb(255, 255, 255)',
+      };
+    });
 
-    function schedule(fn: () => void, delay: number) {
-      timers.push(window.setTimeout(fn, delay));
-    }
+    const trailCanvas = document.createElement('canvas');
+    trailCanvas.width = W;
+    trailCanvas.height = SKY_H;
+    const trailCtx = trailCanvas.getContext('2d')!;
 
-    function replay() {
-      clearTimers();
-      typewriterEl!.textContent = '';
-      stage!.classList.remove('play');
-      void stage!.offsetWidth;
-      stage!.classList.add('play');
-
-      schedule(() => {
-        let i = 0;
-        const typeNext = () => {
-          typewriterEl!.textContent = FULL_MESSAGE.slice(0, ++i);
-          if (i < FULL_MESSAGE.length) schedule(typeNext, 44);
-        };
-        typeNext();
-      }, 2700);
-    }
-    replayFnRef.current = replay;
-
-    // Snow particle system (pauses automatically when off-screen or hidden)
-    let flakes: Array<{ x: number; y: number; r: number; vy: number; vx: number; a: number }> = [];
+    const embers: Ember[] = [];
+    const fwParticles: FwParticle[] = [];
     let rafId = 0;
-    let inView = false;
+    let inView = true;
     let pageVisible = !document.hidden;
+    let lastNow = performance.now();
+    let clock = 0;
+    let spawnAcc = 0;
+    let nextBurst = 0.35;
 
-    function resizeSnow() {
-      canvas!.width = stage!.clientWidth || 360;
-      canvas!.height = stage!.clientHeight || 640;
-      flakes = Array.from({ length: 70 }, () => ({
-        x: Math.random() * canvas!.width,
-        y: Math.random() * canvas!.height,
-        r: Math.random() * 2.8 + 0.8,
-        vy: Math.random() * 1.0 + 0.35,
-        vx: (Math.random() - 0.5) * 0.45,
-        a: Math.random() * 0.6 + 0.25,
-      }));
-    }
-
-    function scheduleSnow() {
-      if (rafId === 0 && inView && pageVisible) {
-        rafId = requestAnimationFrame(renderSnow);
+    function spawnSkyFirework(cx?: number, cy?: number) {
+      if (fwParticles.length > 160) return;
+      const bx = cx ?? (W * (0.42 + rng() * 0.48));
+      const by = cy ?? (H * (0.09 + rng() * 0.24));
+      const rgb = FW_COLORS[Math.floor(rng() * FW_COLORS.length)];
+      const count = 38 + Math.floor(rng() * 24);
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+        const speed = 34 + Math.sqrt(rng()) * 112;
+        const boost = 0.85 + rng() * 0.32;
+        const r = Math.min(255, (rgb[0] * boost) | 0);
+        const g = Math.min(255, (rgb[1] * boost) | 0);
+        const b = Math.min(255, (rgb[2] * boost) | 0);
+        fwParticles.push({
+          x: bx,
+          y: by,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          age: 0,
+          life: 1.05 + rng() * 0.9,
+          color: `rgb(${r},${g},${b})`,
+        });
       }
     }
 
-    function renderSnow() {
+    // Immediate opening firework bursts framing the sky wish text
+    spawnSkyFirework(W * 0.62, H * 0.15);
+    spawnSkyFirework(W * 0.46, H * 0.25);
+
+    function spawnEmber(ox = FIRE_X, oy = FIRE_Y, burst = false) {
+      if (embers.length >= (burst ? 140 : 95)) return;
+      const spreadX = burst ? 44 : 30;
+      const angle = burst
+        ? -Math.PI / 2 + (rng() - 0.5) * 1.15
+        : -Math.PI / 2 + (rng() - 0.5) * 0.52;
+      const speed = burst
+        ? 145 + rng() * 265
+        : 45 + rng() * 88;
+      embers.push({
+        x: ox + (rng() - 0.5) * spreadX,
+        y: oy + (rng() - 0.5) * (burst ? 18 : 10),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: burst ? 1.8 + rng() * 2.9 : 1.1 + rng() * 1.9,
+        age: 0,
+        life: burst ? 1.2 + rng() * 1.35 : 1.6 + rng() * 1.7,
+        hue: 22 + rng() * 30,
+        wobble: rng() * Math.PI * 2,
+      });
+    }
+
+    function spawnSparkBurst(cx = FIRE_X, cy = FIRE_Y, count = 46) {
+      for (let i = 0; i < count; i++) {
+        spawnEmber(cx, cy, true);
+      }
+    }
+    burstRef.current = spawnSparkBurst;
+
+    // Seed ambient rising embers immediately
+    for (let i = 0; i < 24; i++) {
+      spawnEmber();
+      embers[i].age = rng() * 1.2;
+      embers[i].y -= rng() * 160;
+    }
+
+    function schedule() {
+      if (rafId === 0 && inView && pageVisible) {
+        lastNow = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function tick(now: number) {
       rafId = 0;
       if (!inView || !pageVisible) return;
-      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
-      for (const f of flakes) {
-        f.y += f.vy;
-        f.x += f.vx;
-        if (f.y > canvas!.height + 6) {
-          f.y = -6;
-          f.x = Math.random() * canvas!.width;
-        }
-        if (f.x > canvas!.width + 6) f.x = -6;
-        if (f.x < -6) f.x = canvas!.width + 6;
-        ctx!.beginPath();
-        ctx!.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx!.fillStyle = `rgba(255,255,255,${f.a})`;
-        ctx!.fill();
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      clock += dt;
+
+      // Ambient steady stream of bonfire embers
+      spawnAcc += dt * 16;
+      while (spawnAcc >= 1) {
+        spawnAcc -= 1;
+        spawnEmber();
       }
-      rafId = requestAnimationFrame(renderSnow);
+
+      // Periodically burst sky fireworks behind the wish text
+      if (clock >= nextBurst) {
+        spawnSkyFirework();
+        nextBurst = clock + 1.15 + rng() * 0.95;
+      }
+
+      // Fade firework trails cleanly on offscreen trail canvas
+      trailCtx.save();
+      trailCtx.globalCompositeOperation = 'destination-out';
+      trailCtx.fillStyle = 'rgba(0,0,0,0.12)';
+      trailCtx.fillRect(0, 0, W, SKY_H);
+      trailCtx.restore();
+
+      trailCtx.save();
+      trailCtx.globalCompositeOperation = 'lighter';
+      let fpw = 0;
+      for (let i = 0; i < fwParticles.length; i++) {
+        const p = fwParticles[i];
+        p.age += dt;
+        if (p.age >= p.life) continue;
+        const damp = Math.exp(-1.38 * dt);
+        p.vx *= damp;
+        p.vy = p.vy * damp + 40 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const alpha = Math.pow(1 - p.age / p.life, 1.25) * 0.85;
+        trailCtx.globalAlpha = alpha;
+        trailCtx.fillStyle = p.color;
+        trailCtx.fillRect(p.x - 1, p.y - 1, 2.3, 2.3);
+        fwParticles[fpw++] = p;
+      }
+      fwParticles.length = fpw;
+      trailCtx.restore();
+
+      ctx!.clearRect(0, 0, W, H);
+
+      // 1. Animated shining dot stars (ultra-fast fillRect for dots, crisp glints on top stars)
+      ctx!.save();
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const tw = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(clock * s.speed + s.phase), 1.85);
+        ctx!.globalAlpha = tw * (s.glint ? 0.96 : 0.78);
+        ctx!.fillStyle = s.tint;
+        const sz = s.r * (1.4 + 0.6 * tw);
+        ctx!.fillRect(s.x - sz * 0.5, s.y - sz * 0.5, sz, sz);
+
+        if (s.glint && tw > 0.45) {
+          const arm = s.r * (2.5 + 2.4 * tw);
+          ctx!.globalAlpha = (tw - 0.35) * 0.88;
+          ctx!.fillRect(s.x - arm, s.y - 0.45, arm * 2, 0.9);
+          ctx!.fillRect(s.x - 0.45, s.y - arm, 0.9, arm * 2);
+        }
+      }
+      ctx!.restore();
+
+      // 1b. Live sky fireworks glowing softly behind the Hero wish text
+      ctx!.save();
+      ctx!.globalCompositeOperation = 'screen';
+      ctx!.drawImage(trailCanvas, 0, 0);
+      ctx!.restore();
+
+      // 2. Pre-baked bonfire flame puffs (zero per-frame gradient allocations!)
+      ctx!.save();
+      ctx!.globalCompositeOperation = 'lighter';
+      for (let f = 0; f < 4; f++) {
+        const phase = clock * (7.2 + f * 1.35) + f * 1.8;
+        const fx = FIRE_X + (f - 1.5) * 16 + Math.sin(phase) * 5;
+        const fh = 96 + Math.sin(phase * 1.3) * 24 + (f === 1 || f === 2 ? 22 : 0);
+        const fw = 52 + Math.cos(phase * 0.9) * 10;
+        ctx!.drawImage(flameSprite, fx - fw * 0.5, FIRE_Y - fh * 0.72, fw, fh);
+      }
+      ctx!.restore();
+
+      // 3. Rising crackling sparks & embers (fast fillRect halo + core)
+      ctx!.save();
+      ctx!.globalCompositeOperation = 'lighter';
+      let ew = 0;
+      for (let i = 0; i < embers.length; i++) {
+        const e = embers[i];
+        e.age += dt;
+        if (e.age >= e.life) continue;
+        const damp = Math.exp(-0.78 * dt);
+        e.vx = e.vx * damp + Math.sin(clock * 4.8 + e.wobble) * 32 * dt;
+        e.vy = e.vy * damp - 24 * dt;
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+
+        const lifeFrac = 1 - e.age / e.life;
+        const alpha = Math.pow(lifeFrac, 1.05);
+        const lum = 58 + lifeFrac * 34;
+
+        ctx!.globalAlpha = alpha * 0.42;
+        ctx!.fillStyle = `hsl(${e.hue}, 100%, 60%)`;
+        const hs = e.size * 3.1;
+        ctx!.fillRect(e.x - hs * 0.5, e.y - hs * 0.5, hs, hs);
+
+        ctx!.globalAlpha = alpha;
+        ctx!.fillStyle = `hsl(${e.hue + 10}, 100%, ${lum}%)`;
+        const cs = e.size * 1.5;
+        ctx!.fillRect(e.x - cs * 0.5, e.y - cs * 0.5, cs, cs);
+
+        embers[ew++] = e;
+      }
+      embers.length = ew;
+      ctx!.restore();
+
+      rafId = requestAnimationFrame(tick);
     }
 
     function onVisibilityChange() {
       pageVisible = !document.hidden;
-      scheduleSnow();
+      schedule();
     }
 
     const observer = new IntersectionObserver(
       entries => {
         inView = entries[0]?.isIntersecting ?? false;
-        if (inView && startPlayRef.current && !hasPlayed) {
-          hasPlayed = true;
-          replay();
+        const vid = videoRef.current;
+        if (vid) {
+          if (inView && pageVisible) {
+            vid.play().catch(() => {});
+          } else {
+            vid.pause();
+          }
         }
-        scheduleSnow();
+        schedule();
       },
-      { threshold: 0.15 },
+      { threshold: 0.05 },
     );
-
     observer.observe(stage);
-    window.addEventListener('resize', resizeSnow);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    resizeSnow();
+    schedule();
 
     return () => {
-      clearTimers();
       if (rafId !== 0) cancelAnimationFrame(rafId);
       observer.disconnect();
-      window.removeEventListener('resize', resizeSnow);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, []);
-
-  useEffect(() => {
-    if (startPlay) {
-      replayFnRef.current();
-    }
   }, [startPlay]);
 
+  function handleStarTap(variant: 'long' | 'short', e: React.MouseEvent | React.PointerEvent) {
+    e.stopPropagation();
+    playStarChime(variant);
+    if (variant === 'long') {
+      setShineLongKey(k => k + 1);
+      // Small golden sparkle puff from the star area
+      burstRef.current?.(W * 0.14, H * 0.25, 18);
+    } else {
+      setShineShortKey(k => k + 1);
+      burstRef.current?.(W * 0.29, H * 0.17, 16);
+    }
+  }
+
+  function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    startXRef.current = e.clientX;
+    startYRef.current = e.clientY;
+    movedRef.current = false;
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (startXRef.current === null || startYRef.current === null) return;
+    if (
+      Math.abs(e.clientX - startXRef.current) > 12 ||
+      Math.abs(e.clientY - startYRef.current) > 12
+    ) {
+      movedRef.current = true;
+    }
+  }
+
+  function handlePointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (startXRef.current === null || startYRef.current === null) return;
+    const wasTap = !movedRef.current;
+    startXRef.current = null;
+    startYRef.current = null;
+    void e;
+
+    if (wasTap) {
+      playSparkPop();
+      burstRef.current?.(FIRE_X, FIRE_Y, 52);
+      stageRef.current?.classList.remove('fire-flare');
+      void stageRef.current?.offsetWidth;
+      stageRef.current?.classList.add('fire-flare');
+    }
+  }
+
+  function handlePointerCancel() {
+    startXRef.current = null;
+    startYRef.current = null;
+  }
+
   return (
-    <div className="paper-stage" ref={stageRef}>
-      {/* Nested emerald paper-cut arches */}
-      <div className="paper-arch paper-arch-1" />
-      <div className="paper-arch paper-arch-2" />
-      <div className="paper-arch paper-arch-3" />
+    <div
+      ref={stageRef}
+      className="hp-stage"
+      aria-label="New Year bonfire celebration — tap stars to shine, tap fire for sparks, swipe to continue"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+    >
+      {/* Full-bleed looping bonfire celebration video (only decodes once intro finishes) */}
+      <video
+        ref={videoRef}
+        src="/videos/hero-bg.mp4"
+        poster="/images/hero-bonfire-bg.jpg"
+        className="hp-bg-video"
+        autoPlay={startPlay}
+        loop
+        muted
+        playsInline
+        preload={startPlay ? 'auto' : 'metadata'}
+      />
 
-      <canvas ref={snowRef} className="paper-snow" />
+      {/* Animated pulsing moonlight glow & soft rotating rays anchored to the moon */}
+      <div className="hp-moon-wrap" aria-hidden="true">
+        <span className="hp-moon-rays" />
+        <span className="hp-moon-glow" />
+        <span className="hp-moon-core" />
+      </div>
 
-      {/* Shining/twinkling star dots across the emerald sky */}
-      <div className="paper-twinkle-stars" aria-hidden="true">
-        {TWINKLE_STARS.map((star, i) => (
-          <span
-            key={i}
-            className={star.gold ? 'is-gold' : undefined}
-            style={{
-              left: `${star.x}%`,
-              top: `${star.y}%`,
-              width: `${star.s}px`,
-              height: `${star.s}px`,
-              animationDelay: `${star.d}s`,
-              animationDuration: `${star.t}s`,
-            }}
+      {/* Warm pulsing ambient bonfire glow */}
+      <div className="hp-fire-glow" aria-hidden="true" />
+
+      {/* Live shining dot stars, gentle flame glow & tap-to-burst sparks canvas */}
+      <canvas ref={canvasRef} width={W} height={H} className="hp-fx-canvas" />
+
+      {/* Two hanging golden stars (top-left: 1 long, 1 shorter) with tap-to-shine + chime sound */}
+      <div className="hp-hanging-stars">
+        <button
+          type="button"
+          className="hp-hang-star hp-hang-long"
+          aria-label="Tap hanging golden star to shine"
+          onPointerDown={e => e.stopPropagation()}
+          onPointerUp={e => e.stopPropagation()}
+          onClick={e => handleStarTap('long', e)}
+        >
+          <span className="hp-hang-cord" aria-hidden="true" />
+          <span key={`l-${shineLongKey}`} className={`hp-star-body ${shineLongKey > 0 ? 'is-shining' : ''}`}>
+            <span className="hp-star-aura" aria-hidden="true" />
+            <img src="/images/hero-hanging-star.png" alt="" className="hp-star-img" draggable={false} />
+            <svg viewBox="0 0 60 60" className="hp-star-flare" aria-hidden="true">
+              <path
+                d="M30,1 L33,25 L52,8 L35,27 L59,30 L35,33 L52,52 L33,35 L30,59 L27,35 L8,52 L25,33 L1,30 L25,27 L8,8 L27,25 Z"
+                fill="#fff6cc"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className="hp-hang-star hp-hang-short"
+          aria-label="Tap shorter hanging golden star to shine"
+          onPointerDown={e => e.stopPropagation()}
+          onPointerUp={e => e.stopPropagation()}
+          onClick={e => handleStarTap('short', e)}
+        >
+          <span className="hp-hang-cord" aria-hidden="true" />
+          <span key={`s-${shineShortKey}`} className={`hp-star-body ${shineShortKey > 0 ? 'is-shining' : ''}`}>
+            <span className="hp-star-aura" aria-hidden="true" />
+            <img src="/images/hero-hanging-star.png" alt="" className="hp-star-img" draggable={false} />
+            <svg viewBox="0 0 60 60" className="hp-star-flare" aria-hidden="true">
+              <path
+                d="M30,1 L33,25 L52,8 L35,27 L59,30 L35,33 L52,52 L33,35 L30,59 L27,35 L8,52 L25,33 L1,30 L25,27 L8,8 L27,25 Z"
+                fill="#fff6cc"
+              />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      {/* Royal New Year 2027 wish + From + Rachnakar & Patrika logos in the open moonlit sky */}
+      <div className="hp-sky-wish">
+        <h1 className="hp-sky-title">Happy New Year</h1>
+        <div className="hp-sky-year">2027</div>
+        <div className="hp-sky-from">
+          <span className="hp-sf-line" aria-hidden="true" />
+          <span className="hp-sf-text">FROM</span>
+          <span className="hp-sf-line right" aria-hidden="true" />
+        </div>
+        <div className="hp-sky-logos">
+          <img
+            src="/images/hero/logo-rachnakar-light.png"
+            alt="Rachnakar Designs"
+            className="hp-sky-logo-rachnakar"
+            draggable={false}
           />
-        ))}
-      </div>
-
-      {/* Layered scalloped green & cream paper-cut clouds at the top */}
-      <svg className="paper-top-clouds" viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <filter id="cloudShadow" x="-10%" y="-10%" width="120%" height="140%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#000" floodOpacity="0.4" />
-          </filter>
-        </defs>
-        <path
-          d="M0,0 H400 V76 C376,78 360,52 344,32 C320,52 292,38 278,18 C252,32 224,20 206,8 C184,26 154,28 138,14 C118,52 80,68 42,60 C24,56 10,64 0,72 Z"
-          fill="#f6eed6"
-          filter="url(#cloudShadow)"
-        />
-        <path
-          d="M0,0 H175 C160,34 128,46 100,34 C82,62 42,74 0,58 Z"
-          fill="#1b6b46"
-          filter="url(#cloudShadow)"
-        />
-        <path
-          d="M225,0 H400 V64 C362,76 322,60 304,34 C276,46 244,34 225,0 Z"
-          fill="#1b6b46"
-          filter="url(#cloudShadow)"
-        />
-        <path
-          d="M0,0 H128 C110,22 86,26 68,14 C50,36 22,42 0,28 Z"
-          fill="#125035"
-          filter="url(#cloudShadow)"
-        />
-        <path
-          d="M272,0 H400 V30 C376,44 348,36 330,14 C312,26 288,22 272,0 Z"
-          fill="#125035"
-          filter="url(#cloudShadow)"
-        />
-        <ellipse cx="44" cy="54" rx="52" ry="18" fill="#f6eed6" transform="rotate(-14 44 54)" opacity="0.92" />
-        <ellipse cx="364" cy="58" rx="46" ry="18" fill="#f6eed6" transform="rotate(18 364 58)" opacity="0.92" />
-      </svg>
-
-      {/* Hanging golden stars under the top clouds */}
-      {[1, 2, 3, 4].map(n => (
-        <div key={n} className={`paper-hanging-star paper-star-${n}`} aria-hidden="true">
-          <div className="paper-star-string" />
-          <svg viewBox="0 0 40 40">
-            <polygon
-              points="20,2 25.2,13.8 38,15 28.4,23.6 31.2,36.2 20,29.6 8.8,36.2 11.6,23.6 2,15 14.8,13.8"
-              fill="#ffe073"
-              stroke="#f4bd42"
-              strokeWidth="1"
-            />
-          </svg>
-        </div>
-      ))}
-
-      {/* Left & right felt snowy cottages + rising chimney smoke */}
-      <img src="/images/hero/house.png" alt="" className="paper-house left" draggable={false} />
-      <div className="paper-smoke left" aria-hidden="true">
-        <span /><span /><span /><span />
-      </div>
-      <img src="/images/hero/house.png" alt="" className="paper-house right" draggable={false} />
-      <div className="paper-smoke right" aria-hidden="true">
-        <span /><span /><span /><span />
-      </div>
-
-      {/* Rolling hills */}
-      <div className="paper-hill paper-hill-back-l" />
-      <div className="paper-hill paper-hill-back-r" />
-      <div className="paper-hill paper-hill-front" />
-
-      {/* Side felt snowy pine trees */}
-      <img src="/images/hero/side-tree.png" alt="" className="paper-side-tree left" draggable={false} />
-      <img src="/images/hero/side-tree.png" alt="" className="paper-side-tree right" draggable={false} />
-
-      {/* Streetlamps */}
-      <div className="paper-lamp left"><div className="paper-bulb" /></div>
-      <div className="paper-lamp right"><div className="paper-bulb" /></div>
-
-      {/* Center felt decorated Christmas tree */}
-      <img src="/images/hero/tree.png" alt="Christmas Tree" className="paper-hero-tree" draggable={false} />
-
-      {/* Cute felt polar bear waving on the left */}
-      <img src="/images/hero/bear.png" alt="Polar bear" className="paper-polar-bear" draggable={false} />
-
-      {/* Jolly felt Santa Claus waving on the right */}
-      <img src="/images/hero/santa.png" alt="Santa Claus" className="paper-santa" draggable={false} />
-
-      {/* Richly shaded gift boxes with metallic ribbons & bows */}
-      <svg className="paper-gifts" viewBox="0 0 190 60" aria-hidden="true">
-        <defs>
-          <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0.8">
-            <stop offset="0%" stopColor="#f0424f" />
-            <stop offset="100%" stopColor="#8c141d" />
-          </linearGradient>
-          <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0.8">
-            <stop offset="0%" stopColor="#ffe17d" />
-            <stop offset="100%" stopColor="#b87c0d" />
-          </linearGradient>
-          <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="0.8">
-            <stop offset="0%" stopColor="#35b870" />
-            <stop offset="100%" stopColor="#145e35" />
-          </linearGradient>
-          <linearGradient id="gCream" x1="0" y1="0" x2="1" y2="0.8">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#cfc4ab" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="95" cy="54" rx="86" ry="5" fill="rgba(0,0,0,0.22)" />
-        {/* Left red box */}
-        <rect x="8" y="22" width="32" height="32" rx="2" fill="url(#gRed)" />
-        <rect x="6" y="18" width="36" height="8" rx="1.5" fill="#d92b38" />
-        <rect x="21" y="18" width="6" height="36" fill="url(#gGold)" />
-        <path d="M24,18 C14,6 11,18 24,18 C37,6 34,18 24,18 Z" fill="url(#gGold)" />
-        {/* Gold box */}
-        <rect x="46" y="30" width="26" height="24" rx="2" fill="url(#gGold)" />
-        <rect x="44" y="26" width="30" height="6" rx="1.5" fill="#f0b630" />
-        <rect x="56" y="26" width="6" height="28" fill="url(#gRed)" />
-        <path d="M59,26 C50,16 48,26 59,26 C70,16 68,26 59,26 Z" fill="url(#gRed)" />
-        {/* Cream box */}
-        <rect x="80" y="26" width="30" height="28" rx="2" fill="url(#gCream)" />
-        <rect x="78" y="22" width="34" height="7" rx="1.5" fill="#f7f2e4" />
-        <rect x="92" y="22" width="6" height="32" fill="url(#gRed)" />
-        <path d="M95,22 C86,12 84,22 95,22 C106,12 104,22 95,22 Z" fill="url(#gRed)" />
-        {/* Tall crimson box */}
-        <rect x="116" y="18" width="32" height="36" rx="2" fill="url(#gRed)" />
-        <rect x="114" y="14" width="36" height="8" rx="1.5" fill="#c71c28" />
-        <rect x="129" y="14" width="6" height="40" fill="url(#gCream)" />
-        <path d="M132,14 C122,3 119,14 132,14 C145,3 142,14 132,14 Z" fill="url(#gGold)" />
-        {/* Emerald box */}
-        <rect x="154" y="28" width="26" height="26" rx="2" fill="url(#gGreen)" />
-        <rect x="152" y="24" width="30" height="6" rx="1.5" fill="#2aa360" />
-        <rect x="164" y="24" width="6" height="30" fill="url(#gGold)" />
-        <path d="M167,24 C159,15 157,24 167,24 C177,15 175,24 167,24 Z" fill="url(#gGold)" />
-      </svg>
-
-      {/* Text layer + brand logos below */}
-      <div className="paper-text-layer">
-        <h2 className="paper-script-title">Happy New Year,</h2>
-        <p className="paper-message" ref={typewriterRef} />
-        <div className="paper-logos">
-          <img src="/images/hero/logo-rachnakar.png" alt="Rachnakar Designs" className="paper-logo paper-logo-rachnakar" draggable={false} />
-          <img src="/images/hero/logo-patrika.png" alt="Patrika Studio" className="paper-logo paper-logo-patrika" draggable={false} />
+          <span className="hp-sky-v-line" aria-hidden="true" />
+          <img
+            src="/images/hero/logo-patrika.png"
+            alt="Patrika Studio"
+            className="hp-sky-logo-patrika"
+            draggable={false}
+          />
         </div>
       </div>
+
+      {/* Subtle bottom lip + scroll-driven frosted blur & merge veil */}
+      <div className="hp-bottom-blend" aria-hidden="true" />
+      <div className="hp-scroll-veil" aria-hidden="true" />
     </div>
   );
 }

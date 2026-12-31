@@ -1,564 +1,532 @@
-.paper-stage {
+.hp-stage {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
-  background: #0b3a26;
-  font-family: Georgia, "Times New Roman", serif;
-  color: #fff;
+  background-color: #081228;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  cursor: pointer;
 }
 
-/* Nested paper-cut arches */
-.paper-arch {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  bottom: 8%;
-  border-radius: 999px 999px 0 0;
-  transform-origin: bottom center;
-  opacity: 0;
-  box-shadow:
-    inset 0 18px 34px rgba(0, 0, 0, 0.48),
-    0 0 28px rgba(0, 0, 0, 0.38);
-}
-
-.paper-arch-1 { width: 92%; height: 84%; background: #0f4b32; z-index: 1; }
-.paper-arch-2 { width: 76%; height: 74%; background: #0c3d28; z-index: 2; }
-.paper-arch-3 { width: 60%; height: 64%; background: #082b1c; z-index: 3; }
-
-.paper-stage.play .paper-arch-1 { animation: paperArchRise 0.8s 0.05s cubic-bezier(.22, 1, .36, 1) forwards; }
-.paper-stage.play .paper-arch-2 { animation: paperArchRise 0.8s 0.22s cubic-bezier(.22, 1, .36, 1) forwards; }
-.paper-stage.play .paper-arch-3 { animation: paperArchRise 0.8s 0.4s cubic-bezier(.22, 1, .36, 1) forwards; }
-
-.paper-snow {
+.hp-bg-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 4;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+  z-index: 0;
   pointer-events: none;
+  transform: translate3d(0, calc(var(--hp-p, 0) * 20px), 0) scale(calc(1 + var(--hp-p, 0) * 0.03));
+  will-change: transform;
 }
 
-/* Shining twinkling star dots in the emerald sky */
-.paper-twinkle-stars {
+/* Animated moonlight halo, soft rotating rays & pulsing disc gleam anchored to moon (84.7%, 7.4%) */
+.hp-moon-wrap {
+  position: absolute;
+  left: 84.7%;
+  top: 7.4%;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.hp-moon-rays {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48cqw;
+  height: 48cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(220, 234, 255, 0) 0deg,
+    rgba(255, 246, 214, 0.14) 22deg,
+    rgba(220, 234, 255, 0) 50deg,
+    rgba(220, 234, 255, 0) 90deg,
+    rgba(255, 246, 214, 0.12) 115deg,
+    rgba(220, 234, 255, 0) 145deg,
+    rgba(220, 234, 255, 0) 195deg,
+    rgba(255, 246, 214, 0.13) 220deg,
+    rgba(220, 234, 255, 0) 250deg,
+    rgba(220, 234, 255, 0) 295deg,
+    rgba(255, 246, 214, 0.11) 320deg,
+    rgba(220, 234, 255, 0) 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 14%, transparent 70%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 14%, transparent 70%);
+  animation: hpMoonSpin 28s linear infinite, hpMoonPulse 4.6s ease-in-out infinite alternate;
+}
+
+.hp-moon-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34cqw;
+  height: 34cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 230, 0.52) 0%,
+    rgba(210, 228, 255, 0.28) 32%,
+    rgba(165, 198, 255, 0.08) 60%,
+    transparent 78%
+  );
+  animation: hpMoonPulse 4.2s ease-in-out infinite alternate;
+}
+
+.hp-moon-core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11cqw;
+  height: 11cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 245, 0.45) 0%, transparent 75%);
+  animation: hpMoonCore 3.1s ease-in-out infinite alternate;
+}
+
+/* Warm ambient flickering bonfire light washing across the fire pit */
+.hp-fire-glow {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 36% 18% at 55% 84%, rgba(255, 168, 42, 0.28) 0%, rgba(255, 102, 18, 0.1) 48%, transparent 78%);
+  animation: hpFireFlicker 1.4s ease-in-out infinite alternate;
+}
+
+.hp-stage.fire-flare .hp-fire-glow {
+  animation: hpFireBurst 560ms ease-out, hpFireFlicker 1.4s 560ms ease-in-out infinite alternate;
+}
+
+/* Ultra-light static bottom lip so bonfire stays crisp & bright at rest */
+.hp-bottom-blend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 14%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 18, 40, 0) 0%,
+    rgba(8, 18, 40, 0.35) 55%,
+    #081228 100%
+  );
+}
+
+/* Smooth GPU-composited blur & merge veil (completely disabled at rest for 0% idle GPU cost!) */
+.hp-scroll-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: var(--hp-p, 0);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  background: linear-gradient(
+    to top,
+    #081228 0%,
+    rgba(8, 18, 40, 0.88) 28%,
+    rgba(8, 18, 40, 0.56) 62%,
+    rgba(8, 18, 40, 0.22) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.96) 36%,
+    rgba(0, 0, 0, 0.58) 72%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.96) 36%,
+    rgba(0, 0, 0, 0.58) 72%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+}
+
+.pages[data-scrolling="true"] .hp-scroll-veil {
+  visibility: visible;
+  will-change: opacity;
+}
+
+/* Live shining dot stars, gentle flame glow & tap-to-release sparks canvas */
+.hp-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Hanging golden 3D stars in the top-left corner */
+.hp-hanging-stars {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 50%;
+  height: 45%;
   z-index: 4;
   pointer-events: none;
 }
 
-.paper-twinkle-stars span {
-  position: absolute;
-  border-radius: 50%;
-  background: #fffdf2;
-  box-shadow: 0 0 6px 2px rgba(255, 252, 230, 0.72);
-  opacity: 0.25;
-  animation: paperStarTwinkle 2.8s ease-in-out infinite alternate;
-}
-
-.paper-twinkle-stars span.is-gold {
-  background: #ffe382;
-  box-shadow: 0 0 8px 3px rgba(255, 218, 102, 0.78);
-}
-
-@keyframes paperStarTwinkle {
-  0% { opacity: 0.18; transform: scale(0.7); }
-  100% { opacity: 1; transform: scale(1.35); }
-}
-
-/* Scalloped layered paper-cut top clouds */
-.paper-top-clouds {
-  position: absolute;
-  top: -1%;
-  left: -3%;
-  width: 106%;
-  height: 28.5%;
-  z-index: 10;
-  pointer-events: none;
-  opacity: 0;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
-}
-
-.paper-stage.play .paper-top-clouds {
-  animation:
-    paperDropIn 0.85s 0.55s cubic-bezier(.22, 1, .36, 1) forwards,
-    paperCloudSway 6s 1.4s ease-in-out infinite alternate;
-}
-
-@keyframes paperCloudSway {
-  from { transform: translate(-1.5%, 0); }
-  to { transform: translate(1.5%, 6px); }
-}
-
-/* Hanging golden stars on strings */
-.paper-hanging-star {
+.hp-hang-star {
   position: absolute;
   top: 0;
-  z-index: 9;
-  transform-origin: top center;
-  opacity: 0;
-  pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: top center;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.paper-hanging-star .paper-star-string {
-  width: 2px;
-  background: linear-gradient(180deg, #e0b34c, #ffe48a);
+.hp-hang-star:focus-visible {
+  outline: 2px solid #ffe49a;
+  outline-offset: 4px;
+  border-radius: 12px;
 }
 
-.paper-hanging-star svg {
-  width: 24px;
-  height: 24px;
-  margin-top: -3px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.38));
+/* Long left hanging star tucked gracefully at top-left edge */
+.hp-hang-long {
+  left: 4%;
+  animation: hpStarSwayLong 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
-.paper-star-1 { left: 9%; }
-.paper-star-1 .paper-star-string { height: 39cqw; }
-.paper-star-2 { left: 36%; }
-.paper-star-2 .paper-star-string { height: 24cqw; }
-.paper-star-3 { right: 33%; }
-.paper-star-3 .paper-star-string { height: 28cqw; }
-.paper-star-4 { right: 8.5%; }
-.paper-star-4 .paper-star-string { height: 38cqw; }
-
-.paper-stage.play .paper-star-1 {
-  animation: paperStarDrop 0.75s 0.75s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.4s 1.55s ease-in-out infinite alternate;
-}
-.paper-stage.play .paper-star-2 {
-  animation: paperStarDrop 0.75s 0.9s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.8s 1.75s ease-in-out infinite alternate-reverse;
-}
-.paper-stage.play .paper-star-3 {
-  animation: paperStarDrop 0.75s 1.0s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.5s 1.85s ease-in-out infinite alternate;
-}
-.paper-stage.play .paper-star-4 {
-  animation: paperStarDrop 0.75s 1.1s cubic-bezier(.22, 1, .36, 1) forwards, paperStarSwing 3.9s 1.95s ease-in-out infinite alternate-reverse;
+.hp-hang-long .hp-hang-cord {
+  height: 29cqw;
 }
 
-@keyframes paperStarDrop {
-  from { opacity: 0; transform: translateY(-100%); }
-  to { opacity: 1; transform: translateY(0); }
+.hp-hang-long .hp-star-body {
+  width: clamp(42px, 14cqw, 80px);
 }
 
-@keyframes paperStarSwing {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
+/* Slightly shorter right hanging star beside it */
+.hp-hang-short {
+  left: 24%;
+  animation: hpStarSwayShort 5.3s cubic-bezier(0.37, 0, 0.63, 1) infinite;
 }
 
-/* Rolling bottom hills */
-.paper-hill {
+.hp-hang-short .hp-hang-cord {
+  height: 17cqw;
+}
+
+.hp-hang-short .hp-star-body {
+  width: clamp(36px, 11.5cqw, 66px);
+}
+
+/* Crisp twisted gold hanging cord extending from top edge */
+.hp-hang-cord {
+  display: block;
+  width: 2.2px;
+  background: repeating-linear-gradient(
+    -35deg,
+    #7f5718 0px,
+    #fff1b8 2px,
+    #d4a242 4px,
+    #6e4910 6px
+  );
+  box-shadow: 0 0 6px rgba(255, 224, 140, 0.35), 1px 0 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.hp-star-body {
+  position: relative;
+  display: block;
+  margin-top: -1.5px;
+  line-height: 0;
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.hp-star-img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.hp-star-aura {
   position: absolute;
-  bottom: -8%;
+  left: 50%;
+  top: 56%;
+  width: 155%;
+  height: 155%;
+  transform: translate(-50%, -50%) scale(0.75);
   border-radius: 50%;
-  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.32);
-  opacity: 0;
-}
-
-.paper-hill-back-l { width: 92%; height: 32%; left: -26%; background: #145a3c; z-index: 5; }
-.paper-hill-back-r { width: 92%; height: 32%; right: -26%; background: #186443; z-index: 5; }
-.paper-hill-front {
-  width: 150%;
-  height: 29%;
-  left: -25%;
-  background: linear-gradient(180deg, #faf3df 0%, #efe4c6 100%);
-  z-index: 7;
-}
-
-.paper-stage.play .paper-hill-front { animation: paperHillUp 0.7s 0.2s cubic-bezier(.22, 1, .36, 1) forwards; }
-.paper-stage.play .paper-hill-back-l { animation: paperHillUp 0.8s 0.45s cubic-bezier(.22, 1, .36, 1) forwards; }
-.paper-stage.play .paper-hill-back-r { animation: paperHillUp 0.8s 0.55s cubic-bezier(.22, 1, .36, 1) forwards; }
-
-/* Side framing pine trees */
-.paper-side-tree {
-  position: absolute;
-  bottom: 7%;
-  width: 38%;
-  height: auto;
-  z-index: 8;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 198, 0.72) 0%,
+    rgba(255, 206, 86, 0.34) 36%,
+    transparent 70%
+  );
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+  z-index: 1;
 }
 
-.paper-side-tree.left { left: -16%; }
-.paper-side-tree.right { right: -16%; transform: scaleX(-1); }
-
-.paper-stage.play .paper-side-tree.left { animation: paperSlideLeft 0.8s 0.8s cubic-bezier(.22, 1, .36, 1) forwards; }
-.paper-stage.play .paper-side-tree.right { animation: paperSlideRight 0.8s 0.9s cubic-bezier(.22, 1, .36, 1) forwards; }
-
-/* Tilted cozy houses behind the snow hill */
-.paper-house {
-  position: absolute;
-  bottom: 16%;
-  width: 33%;
-  height: auto;
-  z-index: 6;
-  opacity: 0;
-  pointer-events: none;
-  transform-origin: bottom center;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.38));
-}
-
-.paper-house.left { left: 16%; }
-.paper-house.right { right: 16%; width: 31%; }
-
-.paper-stage.play .paper-house.left { animation: paperHouseLeft 0.75s 1.05s cubic-bezier(.34, 1.56, .64, 1) forwards; }
-.paper-stage.play .paper-house.right { animation: paperHouseRight 0.75s 1.18s cubic-bezier(.34, 1.56, .64, 1) forwards; }
-
-/* Cozy chimney smoke puffs rising from both cottages */
-.paper-smoke {
-  position: absolute;
-  bottom: 35%;
-  width: 24px;
-  height: 24px;
-  z-index: 6;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.paper-smoke.left { left: 31%; }
-.paper-smoke.right { right: 32%; }
-
-.paper-stage.play .paper-smoke {
-  animation: paperSmokeReveal 0.6s 1.75s ease-out forwards;
-}
-
-.paper-smoke span {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 252, 245, 0.72) 0%, rgba(235, 240, 238, 0.35) 55%, rgba(235, 240, 238, 0) 100%);
-  transform: translate(-50%, 0) scale(0.5);
-  opacity: 0;
-}
-
-.paper-stage.play .paper-smoke span {
-  animation: paperSmokePuff 3.8s ease-out infinite;
-}
-
-.paper-stage.play .paper-smoke span:nth-child(2) { animation-delay: 0.95s; }
-.paper-stage.play .paper-smoke span:nth-child(3) { animation-delay: 1.9s; }
-.paper-stage.play .paper-smoke span:nth-child(4) { animation-delay: 2.85s; }
-
-@keyframes paperSmokeReveal {
-  to { opacity: 1; }
-}
-
-@keyframes paperSmokePuff {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 0) scale(0.45);
-  }
-  18% {
-    opacity: 0.75;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + 14px), -78px) scale(2.15);
-  }
-}
-
-/* Center decorated Christmas tree */
-.paper-hero-tree {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  bottom: 2.5%;
-  width: 48%;
-  height: auto;
-  z-index: 9;
-  pointer-events: none;
-  transform-origin: bottom center;
-  opacity: 0;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.38));
-}
-
-.paper-stage.play .paper-hero-tree {
-  animation: paperPopUp 0.85s 1.25s cubic-bezier(.34, 1.56, .64, 1) forwards;
-}
-
-/* Gift boxes around tree base */
-.paper-gifts {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  bottom: 0.5%;
-  width: 42%;
-  z-index: 12;
-  transform-origin: bottom center;
-  opacity: 0;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
-}
-
-.paper-stage.play .paper-gifts {
-  animation: paperPopUp 0.65s 1.75s cubic-bezier(.34, 1.56, .64, 1) forwards;
-}
-
-/* Cute Polar Bear & Santa Claus */
-.paper-polar-bear {
-  position: absolute;
-  left: 10%;
-  bottom: 1%;
-  width: 22%;
-  height: auto;
-  z-index: 11;
-  pointer-events: none;
-  transform-origin: bottom center;
-  opacity: 0;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
-}
-
-.paper-santa {
-  position: absolute;
-  right: 7%;
-  bottom: 1%;
-  width: 26%;
-  height: auto;
-  z-index: 11;
-  pointer-events: none;
-  transform-origin: bottom center;
-  opacity: 0;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
-}
-
-.paper-stage.play .paper-polar-bear {
-  animation:
-    paperPopUp 0.75s 1.48s cubic-bezier(.34, 1.56, .64, 1) forwards,
-    paperBearWave 1.5s 2.25s ease-in-out infinite alternate;
-}
-
-.paper-stage.play .paper-santa {
-  animation:
-    paperPopUp 0.75s 1.6s cubic-bezier(.34, 1.56, .64, 1) forwards,
-    paperSantaWave 1.6s 2.35s ease-in-out infinite alternate;
-}
-
-@keyframes paperBearWave {
-  from { transform: rotate(-4deg) translateY(0); }
-  to { transform: rotate(5deg) translateY(-4px); }
-}
-
-@keyframes paperSantaWave {
-  from { transform: rotate(4deg) translateY(0); }
-  to { transform: rotate(-4.5deg) translateY(-4px); }
-}
-
-.paper-bear-arm {
-  transform-box: fill-box;
-  transform-origin: 8% 92%;
-}
-
-.paper-santa-arm {
-  transform-box: fill-box;
-  transform-origin: 92% 92%;
-}
-
-.paper-stage.play .paper-bear-arm {
-  animation: paperWaveBear 1.4s 2.2s ease-in-out infinite alternate;
-}
-
-.paper-stage.play .paper-santa-arm {
-  animation: paperWaveSanta 1.5s 2.35s ease-in-out infinite alternate;
-}
-
-@keyframes paperWaveBear {
-  from { transform: rotate(-10deg); }
-  to { transform: rotate(16deg); }
-}
-
-@keyframes paperWaveSanta {
-  from { transform: rotate(10deg); }
-  to { transform: rotate(-16deg); }
-}
-
-/* Streetlamps + warm glow */
-.paper-lamp {
-  position: absolute;
-  bottom: 7.5%;
-  width: 14px;
-  height: 118px;
-  z-index: 8;
-  transform-origin: bottom center;
-  opacity: 0;
-}
-
-.paper-lamp.left { left: 7%; }
-.paper-lamp.right { right: 7%; }
-
-.paper-lamp::before {
-  content: "";
+.hp-star-flare {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: 4.5px;
-  height: 96px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, #1e1e1e, #474747, #1e1e1e);
-  border-radius: 2px;
+  top: 56%;
+  width: 95%;
+  height: auto;
+  transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 0 12px rgba(255, 236, 150, 0.95));
 }
 
-.paper-lamp::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  width: 10px;
-  height: 5px;
-  transform: translateX(-50%);
-  background: #2b2b2b;
-  border-radius: 2px;
+/* Tap-to-shine burst animation */
+.hp-star-body.is-shining {
+  animation: hpStarTapPop 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.paper-lamp .paper-bulb {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 18px;
-  height: 20px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, #fffdf0 35%, #ffe69a 80%, #ffcb55 100%);
-  box-shadow: 0 0 20px 10px rgba(255, 224, 130, 0.7);
+.hp-star-body.is-shining .hp-star-img {
+  animation: hpStarBrightFlash 920ms ease-out forwards;
 }
 
-.paper-stage.play .paper-lamp {
-  animation: paperPopUp 0.6s 1.55s cubic-bezier(.34, 1.56, .64, 1) forwards;
+.hp-star-body.is-shining .hp-star-aura {
+  animation: hpStarAuraBurst 980ms ease-out forwards;
 }
 
-.paper-stage.play .paper-lamp .paper-bulb {
-  animation: paperGlowPulse 2.2s 2.15s ease-in-out infinite alternate;
+.hp-star-body.is-shining .hp-star-flare {
+  animation: hpStarFlareBurst 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Brand logos bar below text */
-.paper-logos {
-  display: inline-flex;
+/* Centered sky wish shifted slightly up & right into clear sky pocket */
+.hp-sky-wish {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 15cqw 4cqw 0 21cqw;
+  pointer-events: none;
+}
+
+.hp-sky-title {
+  margin: 0;
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-size: clamp(32px, 12.8cqw, 68px);
+  font-weight: 400;
+  line-height: 1.04;
+  color: #fff8e4;
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.82),
+    0 0 24px rgba(255, 214, 118, 0.52);
+  opacity: 0;
+}
+
+.hp-stage.play .hp-sky-title {
+  animation: hpSkyFadeUp 0.85s 0.12s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.hp-sky-year {
+  margin-top: -1cqw;
+  font-family: "Baskervville", Georgia, "Times New Roman", serif;
+  font-size: clamp(44px, 19.5cqw, 102px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: 0.06em;
+  padding-left: 0.06em;
+  background: linear-gradient(
+    115deg,
+    #d4921e 0%,
+    #fff6c4 24%,
+    #f7c042 48%,
+    #fff9dd 64%,
+    #cc8618 84%,
+    #ffe38a 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.72));
+  opacity: 0;
+}
+
+.hp-stage.play .hp-sky-year {
+  animation: hpSkyYearPop 0.9s 0.28s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+.hp-sky-from {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  margin-top: 14px;
-  padding: 9px 24px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #165e3f 0%, #0b3a26 100%);
-  border: 1.5px solid rgba(244, 210, 105, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -3px 8px rgba(0, 0, 0, 0.28),
-    0 8px 20px rgba(0, 0, 0, 0.42);
-  pointer-events: none;
-  opacity: 1;
+  gap: 2.8cqw;
+  width: 52cqw;
+  margin-top: 2.2cqw;
+  opacity: 0;
 }
 
-.paper-stage.play .paper-logos {
-  animation: paperLogosIn 0.7s 1.2s ease-out both;
+.hp-stage.play .hp-sky-from {
+  animation: hpSkyFadeUp 0.75s 0.45s ease-out forwards;
 }
 
-@keyframes paperLogosIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+.hp-sf-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 213, 122, 0.85));
 }
 
-.paper-logo {
+.hp-sf-line.right {
+  background: linear-gradient(90deg, rgba(246, 213, 122, 0.85), transparent);
+}
+
+.hp-sf-text {
+  font-family: "Montserrat", system-ui, sans-serif;
+  font-size: clamp(9px, 2.55cqw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  color: #f8eed4;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.hp-sky-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  margin-top: 2.6cqw;
+  opacity: 0;
+}
+
+.hp-stage.play .hp-sky-logos {
+  animation: hpSkyFadeUp 0.8s 0.6s ease-out forwards;
+}
+
+.hp-sky-logo-rachnakar {
+  height: clamp(20px, 6.2cqw, 34px);
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: brightness(0) invert(0.98);
+}
+
+.hp-sky-v-line {
+  width: 1.5px;
+  height: 8.5cqw;
+  background: linear-gradient(180deg, transparent, #f0c766, transparent);
+}
+
+.hp-sky-logo-patrika {
+  height: clamp(32px, 10cqw, 52px);
+  width: auto;
   display: block;
   object-fit: contain;
 }
 
-.paper-logo-rachnakar {
-  height: clamp(28px, 7.6cqw, 44px);
-  width: auto;
-  filter: brightness(0) invert(0.95) sepia(0.28) saturate(1.1) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-}
-
-.paper-logo-patrika {
-  height: clamp(46px, 13.5cqw, 72px);
-  width: auto;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-}
-
-/* Greeting text overlay */
-.paper-text-layer {
-  position: absolute;
-  top: 27.5%;
-  left: 8%;
-  right: 8%;
-  text-align: center;
-  z-index: 15;
-  pointer-events: none;
-}
-
-.paper-script-title {
-  font-family: "Great Vibes", "Brush Script MT", "Segoe Script", cursive;
-  font-size: clamp(2.4rem, 11.5cqw, 4.1rem);
-  font-weight: 400;
-  line-height: 1.08;
-  color: #f4d269;
-  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.52);
-  clip-path: inset(0 100% 0 0);
-  filter: blur(8px);
-  opacity: 0;
-}
-
-.paper-stage.play .paper-script-title {
-  animation: paperScriptReveal 1.2s 1.95s ease-out forwards;
-}
-
-.paper-message {
-  margin-top: 10px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(0.95rem, 3.8cqw, 1.35rem);
-  line-height: 1.42;
-  color: #f7f4ea;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  min-height: 3.2em;
-}
-
-/* Keyframes */
-@keyframes paperArchRise {
-  from { opacity: 0; transform: translateY(35%) scale(0.75); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes paperDropIn {
-  from { opacity: 0; transform: translateY(-40%); }
+@keyframes hpSkyFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes paperHillUp {
-  from { opacity: 0; transform: translateY(55%); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes paperSlideLeft {
-  from { opacity: 0; transform: translateX(-80%); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes paperSlideRight {
-  from { opacity: 0; transform: translateX(80%) scaleX(-1); }
-  to { opacity: 1; transform: translateX(0) scaleX(-1); }
-}
-@keyframes paperPopUp {
-  from { opacity: 0; transform: scale(0.2) translateY(28px); }
+
+@keyframes hpSkyYearPop {
+  from { opacity: 0; transform: scale(0.86) translateY(10px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
-@keyframes paperHouseLeft {
-  from { opacity: 0; transform: scale(0.2) translateY(24px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+
+@keyframes hpYearShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
-@keyframes paperHouseRight {
-  from { opacity: 0; transform: scale(0.2) translateY(24px) scaleX(-1); }
-  to { opacity: 1; transform: scale(1) translateY(0) scaleX(-1); }
+
+@keyframes hpMoonSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
-@keyframes paperScriptReveal {
-  from { opacity: 0; clip-path: inset(0 100% 0 0); filter: blur(8px); }
-  to { opacity: 1; clip-path: inset(0 0 0 0); filter: blur(0); }
+
+@keyframes hpMoonPulse {
+  from { opacity: 0.65; transform: translate(-50%, -50%) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
 }
-@keyframes paperGlowPulse {
-  from { box-shadow: 0 0 12px 5px rgba(255, 224, 130, 0.45); }
-  to { box-shadow: 0 0 28px 13px rgba(255, 224, 130, 0.9); }
+
+@keyframes hpMoonCore {
+  from { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); }
+  to { opacity: 0.85; transform: translate(-50%, -50%) scale(1.12); }
+}
+
+@keyframes hpStarSwayLong {
+  0%, 100% { transform: rotate(-3.4deg); }
+  50% { transform: rotate(3.4deg); }
+}
+
+@keyframes hpStarSwayShort {
+  0%, 100% { transform: rotate(3.8deg); }
+  50% { transform: rotate(-3.8deg); }
+}
+
+@keyframes hpStarTapPop {
+  0% { transform: scale(1) rotate(0deg); }
+  22% { transform: scale(1.18) rotate(-8deg); }
+  50% { transform: scale(1.06) rotate(5deg); }
+  78% { transform: scale(1.02) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes hpStarBrightFlash {
+  0% {
+    filter: brightness(1) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 10px rgba(255, 214, 110, 0.28));
+  }
+  20% {
+    filter: brightness(1.85) saturate(1.2) drop-shadow(0 0 24px rgba(255, 232, 130, 0.98)) drop-shadow(0 0 46px rgba(255, 198, 72, 0.85));
+  }
+  100% {
+    filter: brightness(1) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 10px rgba(255, 214, 110, 0.28));
+  }
+}
+
+@keyframes hpStarAuraBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
+}
+
+@keyframes hpStarFlareBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(-18deg); }
+  28% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(12deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65) rotate(42deg); }
+}
+
+@keyframes hpFireFlicker {
+  0% { opacity: 0.68; transform: scale(0.98); }
+  40% { opacity: 1; transform: scale(1.03); }
+  70% { opacity: 0.8; transform: scale(0.99); }
+  100% { opacity: 0.94; transform: scale(1.02); }
+}
+
+@keyframes hpFireBurst {
+  0% { opacity: 1; transform: scale(1); filter: brightness(1.65); }
+  35% { opacity: 1; transform: scale(1.08); filter: brightness(1.85); }
+  100% { opacity: 0.9; transform: scale(1); filter: brightness(1); }
 }

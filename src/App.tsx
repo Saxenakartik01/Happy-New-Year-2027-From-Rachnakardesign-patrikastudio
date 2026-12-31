@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { sections, type Section } from './SiteHeader';
-import FireworksIntro from './FireworksIntro';
+import ScratchIntro from './ScratchIntro';
 import ChristmasPage from './ChristmasPage';
+import FinalePage from './FinalePage';
 import { BrandsDialog, WishDialog } from './Dialogs';
 import { initialWish, readGreeting } from './wishes';
 
@@ -19,6 +20,7 @@ function revealSection(section: Section | null, immediate = false) {
 }
 
 export default function App() {
+  const pagesRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(currentSection);
   const [wish] = useState(initialWish);
   const [received, setReceived] = useState(readGreeting);
@@ -45,6 +47,40 @@ export default function App() {
       body.style.overscrollBehavior = prevBodyOverscroll;
     };
   }, [introState]);
+
+  // Drive Hero -> Last page blur & merge smoothly via CSS var (zero React re-renders!)
+  useEffect(() => {
+    const scroller = pagesRef.current;
+    if (!scroller) return;
+    let rafId = 0;
+
+    function update() {
+      rafId = 0;
+      if (!scroller) return;
+      const h = scroller.clientHeight || 1;
+      // Progress 0 -> 1 over the first 78% of one screen scroll
+      const p = Math.max(0, Math.min(1, scroller.scrollTop / (h * 0.78)));
+      scroller.style.setProperty('--hp-p', p.toFixed(3));
+      if (p > 0.005) {
+        if (scroller.dataset.scrolling !== 'true') scroller.dataset.scrolling = 'true';
+      } else if (scroller.dataset.scrolling !== 'false') {
+        scroller.dataset.scrolling = 'false';
+      }
+    }
+
+    function onScroll() {
+      if (rafId === 0) rafId = requestAnimationFrame(update);
+    }
+
+    update();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId !== 0) cancelAnimationFrame(rafId);
+      scroller.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   function finishIntro() {
     setIntroState('fading');
@@ -92,47 +128,39 @@ export default function App() {
         if (event.key === 'Escape' && active && !dialog && !received) showAll();
       }}
     >
-      <div className="pages grid" data-focused={active ?? undefined}>
+      <div ref={pagesRef} className="pages" data-focused={active ?? undefined}>
         {sections.map(section => (
           <section
             id={section}
             key={section}
             tabIndex={-1}
-            aria-label="Happy New Year"
+            aria-label={section === 'finale' ? 'Welcoming 2027' : 'Happy New Year'}
             className={`scene scene--${section} relative ${section === active ? 'focused' : ''}`}
           >
-            <ChristmasPage startPlay={introState !== 'visible'} />
+            {section === 'finale' ? (
+              <FinalePage />
+            ) : (
+              <ChristmasPage startPlay={introState !== 'visible'} />
+            )}
             {section === 'christmas' && introState !== 'done' && (
-              <div className={`fireworks-overlay ${introState === 'fading' ? 'is-fading' : ''}`}>
-                <FireworksIntro
-                  started={introStarted}
-                  onStart={() => setIntroStarted(true)}
-                  onComplete={finishIntro}
-                />
-              </div>
+              <>
+                <div className={`fireworks-overlay ${introState === 'fading' ? 'is-fading' : ''}`}>
+                  <ScratchIntro
+                    started={introStarted}
+                    onStart={() => setIntroStarted(true)}
+                    onComplete={finishIntro}
+                  />
+                </div>
+                {introState === 'visible' && (
+                  <button type="button" className="fireworks-skip-btn" onClick={finishIntro}>
+                    Skip
+                  </button>
+                )}
+              </>
             )}
           </section>
         ))}
       </div>
-      {introState === 'visible' && (
-        <button type="button" className="fireworks-skip-btn" onClick={finishIntro}>
-          Skip
-        </button>
-      )}
-      {introState === 'visible' && !introStarted && (
-        <div className="fireworks-tap-overlay">
-          <button
-            type="button"
-            className="fireworks-tap-pill"
-            onClick={() => setIntroStarted(true)}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-            Tap to play
-          </button>
-        </div>
-      )}
       {active && (
         <button className="return-link" type="button" onClick={showAll}>
           <svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7">
